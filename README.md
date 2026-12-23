@@ -19,6 +19,8 @@ A small collection of static learning websites I build for my kids.
 | 10 | [`english/test/`](english/test/) | 英文程度小測驗 · English Level Check | 10–30 分鐘、最多四關（A1／A2／B1／B2，大約對應國小基礎、全民英檢初級、中級、中高級），每關字彙 8、文法 5、閱讀 3、聽力 4 題，答對 65% 過關才進下一關；聽力用瀏覽器的英文語音朗讀。題目是自己出的，不是英檢考古題；題庫在檔案開頭的 `BANDS`（每題第一個選項是正確答案，顯示時會打亂）。結果與寫作只存在那台裝置，測驗首頁可看以前的紀錄。首頁的「英語小鎮」區。 |
 | 11 | [`english/lessons/`](english/lessons/) | 英文課 · English Lessons | 大孩的英文課（B1 往 B2），一天一課約 35 分鐘：影片 → 閱讀 → 影片 → 文法 → 寫作，兩週一個單元。影片用家庭小電視片單裡的頻道（Mark Rober、Steve Mould），在頁面裡播、不算小電視時間，題目照影片字幕出；閱讀和文法是自己寫的。學過的單字照 1、2、4、7、14、30 天回來複習。內容在 `unitN.js`（`window.UNITS`，每題第一個選項是正確答案）。進度存在裝置（`ks.eng.les.<who>`），登入後完成紀錄和作文存到雲端（項目 `eng-lesson`）。 |
 | 12 | [`english/exam/`](english/exam/) | 英文題庫 · Test Centre | 給喜歡做題目的孩子（中孩、大孩，`?k=m` 或 `?k=b`）：照劍橋 B1 Preliminary、B2 First 題型自己出的閱讀與 Use of English 題組（選擇、克漏字、字形變化、句子改寫），每部分做完立刻對答案看解析，最後有各部分得分和錯題整理。題組放 `b1-N.js`、`b2-N.js`（`window.EXAM_SETS`），加一組只要多一個 script 標籤。題目不是官方試題、沒有校準，分數不能換算成官方成績。進度存在裝置（`ks.exam.<who>`），登入後存到雲端（項目 `exam`）。 |
+| 13 | [`math7/`](math7/) | 國一數學 · Grade 7 Math | 只是入口，沒有自製教材：連到[均一教育平台七年級數學](https://www.junyiacademy.org/topics/math-7)，也可以照課本版本（南一、翰林、康軒、均一版）直接進去。 |
+| 14 | [`math4/`](math4/) | 小四數學 · Grade 4 Math | 同上，連到[均一教育平台四年級數學](https://www.junyiacademy.org/topics/math-4)。 |
 
 ## Kids TV 家庭小電視（`tv/`）
 

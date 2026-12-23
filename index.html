@@ -31,15 +31,20 @@ body{font-family:var(--body);color:var(--ink);background:var(--sky2);overflow:hi
 #city{display:block;width:100%;height:100%}
 .bld{cursor:pointer;outline:none}
 .bld image{transition:filter .15s}
-.bld:hover image,.bld:focus-visible image{filter:brightness(1.1) saturate(1.1)}
+.bld.up image,.bld:focus-visible image{filter:brightness(1.1) saturate(1.1)}
 .bld.lk image{filter:grayscale(1) opacity(.55)}
 .ring{opacity:0;fill:rgba(255,201,60,.35);stroke:var(--sun);stroke-width:5}
-.bld.sel .ring,.bld:focus-visible .ring{opacity:1}
+.bld.sel .ring,.bld.up .ring,.bld:focus-visible .ring{opacity:1}
 .lab{font:700 19px var(--body);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
 .lab.soft{fill:var(--ink-soft);font-weight:700;font-size:15px}
+/* a building's name belongs to the building: pointing at either one lifts both (class "up") */
+.lab.tap{pointer-events:all;cursor:pointer}
+.lab.up{fill:#b9411f}
 .emo{font-size:40px;pointer-events:none}
 .dname{font:900 22px var(--body);fill:#fff;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
+  .bld .body{transition:transform .16s ease-out}
+  .bld.up .body,.bld:focus-visible .body{transform:translateY(-14px)}
   .bld.sel .body{animation:hop .5s ease}
   @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
 }
@@ -166,7 +171,9 @@ var DISTRICTS = [
       { id:"rocket", img:"rocket", emo:"🚀", short:"火箭", title:"從地面到軌道", age:"小三起點", desc:"12 關火箭課程，每一關都有一個真的在算物理的互動模擬器。", href:"rocket/" },
       { id:"relativity", img:"clock", emo:"⏱️", short:"相對論", title:"時間變慢實驗室", age:"小二起點", desc:"跟光比賽跑到月球，用「光做的時鐘」看懂時間為什麼會變慢。", href:"relativity/" },
       { id:"fission", img:"atom", emo:"⚛️", short:"核分裂", title:"核分裂實驗室", age:"大孩", only:"b", desc:"8 站，從原子結構到連鎖反應，最後看反應爐與核彈的分岔。", href:"fission/" },
-      { id:"junyi", img:"school", emo:"📐", short:"均一", title:"均一教育平台", age:"數學 · 自然 · 各年級", desc:"學校也在用的免費學習網站：看短片、做練習題，數學和自然都有。會離開 Kids School。", href:"https://www.junyiacademy.org/", ext:true, extName:"均一" }
+      { id:"junyi", img:"school", emo:"📐", short:"均一", title:"均一教育平台", age:"數學 · 自然 · 各年級", desc:"學校也在用的免費學習網站：看短片、做練習題，數學和自然都有。會離開 Kids School。", href:"https://www.junyiacademy.org/", ext:true, extName:"均一" },
+      { id:"math7", img:"library", emo:"📐", short:"國一數學", title:"國一數學（七年級）", age:"七年級 · 均一", desc:"整數與分數運算、一元一次方程式、二元一次方程式、直角坐標、比例。課程在均一教育平台，可以照學校課本的版本選。", href:"math7/" },
+      { id:"math4", img:"blocks", emo:"🔢", short:"小四數學", title:"小四數學（四年級）", age:"四年級 · 均一", desc:"大數、乘法和除法、角度、三角形、分數。課程在均一教育平台，可以照學校課本的版本選。", href:"math4/" }
     ], ideas:[] },
   { id:"history", name:"歷史老城", emo:"🏛️", roof:"#b5653a", ground:"#f1dfc4", deco:["vase","fountain"],
     items:[
@@ -438,9 +445,9 @@ function sprite(parent, name, x, y, fit, emo){
     if (emo) el("text", { x:c[0], y:c[1], "text-anchor":"middle", "class":"emo" }, parent, emo);
     im.remove();
   });
-  return { cx:c[0], foot:foot, top:foot - h };
+  return { cx:c[0], foot:foot, top:foot - h, w:w };
 }
-function label(x, y, text, soft){ el("text", { x:x, y:y, "text-anchor":"middle", "class":"lab" + (soft ? " soft" : "") }, gLabels, text); }
+function label(x, y, text, soft){ return el("text", { x:x, y:y, "text-anchor":"middle", "class":"lab" + (soft ? " soft" : "") }, gLabels, text); }
 
 function build(){
   var x, y;
@@ -567,7 +574,10 @@ function building(d, it, x, y, away){
   if (away) el("ellipse", { cx:c[0], cy:c[1] + 8, rx:74, ry:37, fill:d.roof, opacity:.5, stroke:"#fff", "stroke-width":3 }, g);
   el("ellipse", { cx:c[0], cy:c[1] + 8, rx:84, ry:42, "class":"ring" }, g);
   var body = el("g", { "class":"body" }, g), o = sprite(body, it.img, x, y, BUILD, it.emo);
-  label(o.cx, o.foot + 22, (lk ? "🔒 " : "") + it.short);
+  // stays put while the picture floats up, so the pointer does not fall off the bottom edge
+  el("rect", { x:o.cx - o.w / 2, y:o.top, width:o.w, height:o.foot - o.top, fill:"none", "pointer-events":"all" }, g);
+  var t = label(o.cx, o.foot + 22, (lk ? "🔒 " : "") + it.short);
+  t.classList.add("tap"); t._bld = g; g._lab = t;
   g._d = d; g._it = it;
 }
 function site(d, idea, x, y){
@@ -733,10 +743,18 @@ function pick(g){
   var bb = g.getBBox(); fly(bb.x + bb.width / 2, bb.y + bb.height / 2 + 90 / Math.max(cam.s, .8), Math.max(cam.s, .8));
 }
 function closeSheet(){ picked = null; sheet.classList.remove("open"); world.querySelectorAll(".bld.sel").forEach(function(b){ b.classList.remove("sel"); }); }
+function bldAt(t){ var l = t && t.closest && t.closest(".lab.tap"); return l ? l._bld : t && t.closest ? t.closest(".bld") : null; }
+// the building under the mouse (or under the finger while it is pressed) floats up, so it is clear which one opens
+var lifted = null;
+function lift(g){ if (g === lifted) return;
+  [[lifted, false], [g, true]].forEach(function(a){ if (a[0]){ a[0].classList.toggle("up", a[1]); a[0]._lab.classList.toggle("up", a[1]); } });
+  lifted = g; }
+world.addEventListener("pointerover", function(e){ lift(moving || exploring ? null : bldAt(e.target)); });
+world.addEventListener("pointerout", function(e){ if (!bldAt(e.relatedTarget)) lift(null); });
 world.addEventListener("click", function(e){ if (moved > 6) return;
   if (moving){ var t = e.target.closest(".can"); if (t) placeAt(+t.dataset.x, +t.dataset.y); return; }
   if (exploring){ var c = e.target.closest(".can"); if (c) reveal(+c.dataset.x, +c.dataset.y); return; }
-  var g = e.target.closest(".bld"); if (g) pick(g); else closeSheet(); });
+  var g = bldAt(e.target); if (g) pick(g); else closeSheet(); });
 world.addEventListener("keydown", function(e){ var g = e.target.closest(".bld"); if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); pick(g); } });
 stage.addEventListener("click", function(e){ if (moved <= 6 && (e.target === stage || e.target.id === "city")) closeSheet(); });
 addEventListener("keydown", function(e){ if (e.key === "Escape"){ if (moving || exploring) endMove(); else closeSheet(); } });
