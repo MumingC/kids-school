@@ -21,6 +21,7 @@ A small collection of static learning websites I build for my kids.
 | 12 | [`english/exam/`](english/exam/) | 英文題庫 · Test Centre | 給喜歡做題目的孩子（中孩、大孩，`?k=m` 或 `?k=b`）：照劍橋 B1 Preliminary、B2 First 題型自己出的閱讀與 Use of English 題組（選擇、克漏字、字形變化、句子改寫），每部分做完立刻對答案看解析，最後有各部分得分和錯題整理。題組放 `b1-N.js`、`b2-N.js`（`window.EXAM_SETS`），加一組只要多一個 script 標籤。題目不是官方試題、沒有校準，分數不能換算成官方成績。進度存在裝置（`ks.exam.<who>`），登入後存到雲端（項目 `exam`）。 |
 | 13 | [`math7/`](math7/) | 國一數學 · Grade 7 Math | 只是入口，沒有自製教材：連到[均一教育平台七年級數學](https://www.junyiacademy.org/topics/math-7)，也可以照課本版本（南一、翰林、康軒、均一版）直接進去。 |
 | 14 | [`math4/`](math4/) | 小四數學 · Grade 4 Math | 同上，連到[均一教育平台四年級數學](https://www.junyiacademy.org/topics/math-4)。 |
+| 15 | [`typing/`](typing/) | 打字勇者 · Typing Quest | 打怪打字練習（要用有鍵盤的電腦），英打和注音中打各六關：基準鍵 → 上排 → 下排 →（中打多一關數字列和聲調）→ 單字／詞語 → 句子，每關一隻魔王。準確率比速度重要；同一個鍵錯兩次就變成下一隻怪。題庫在 `pack-en.js`、`pack-zy.js`，角色圖在 `monsters.js`（想換成自己畫的圖，把 PNG 放進 `typing/images/` 再填檔名）。對錯看實體鍵，中文輸入法開著也能玩。進度存在裝置（`ks.type.<who>`）。 |
 
 ## Kids TV 家庭小電視（`tv/`）
 
@@ -127,4 +128,5 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `(root
 - World Detective: `https://mumingc.github.io/kids-school/detective/`
 - Relativity: `https://mumingc.github.io/kids-school/relativity/`
 - River City: `https://mumingc.github.io/kids-school/river-city/`
+- Typing Quest: `https://mumingc.github.io/kids-school/typing/`
 - Kids TV: `https://mumingc.github.io/kids-school/tv/`
