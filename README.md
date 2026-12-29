@@ -23,6 +23,7 @@ A small collection of static learning websites I build for my kids.
 | 14 | [`math4/`](math4/) | 小四數學 · Grade 4 Math | 同上，連到[均一教育平台四年級數學](https://www.junyiacademy.org/topics/math-4)。 |
 | 15 | [`typing/`](typing/) | 打字勇者 · Typing Quest | 打怪打字練習（要用有鍵盤的電腦），英打和注音中打各六關：基準鍵 → 上排 → 下排 →（中打多一關數字列和聲調）→ 單字／詞語 → 句子，每關一隻魔王。準確率比速度重要；同一個鍵錯兩次就變成下一隻怪。題庫在 `pack-en.js`、`pack-zy.js`，角色圖在 `monsters.js`（想換成自己畫的圖，把 PNG 放進 `typing/images/` 再填檔名）。對錯看實體鍵，中文輸入法開著也能玩。進度存在裝置（`ks.type.<who>`）。 |
 | 16 | [`circle/`](circle/) | 圓與圓周 50 題 · Circles | 給大孩的數學練習，小六到國一、偏難：暖身 5、倒推與比例 10、扇形與周長 10、塗色圖形 15、綜合挑戰 10。圓周率用 3.14；答錯先給提示、可以再試一次，每題有解析，另有錯題再挑戰。題目和圖是自己出的，題庫在 `questions.js`（圖用 `fig()` 照比例畫）。進度只存在裝置（`ks.circle.<who>`）。首頁的「數學廣場」區。 |
+| 17 | [`math3/`](math3/) | 三上數學期末總複習 50 題 · Grade 3 Math Review | 給中孩的數學練習，範圍是翰林版三上第五到第九單元：角與形狀 8、除法 10、公斤與公克 10、分數 9、列表與規律 8、綜合挑戰 5。做法照 `circle/`：答錯先給提示、可以再試一次，每題有解析，另有錯題再挑戰；答案可以是一格、兩格（幾公斤幾公克、商和餘數）或分數。題目和圖是自己出的，題庫在 `questions.js`。進度只存在裝置（`ks.math3.<who>`）。首頁的「數學廣場」區。 |
 
 ## Kids TV 家庭小電視（`tv/`）
 
@@ -131,4 +132,5 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `(root
 - River City: `https://mumingc.github.io/kids-school/river-city/`
 - Typing Quest: `https://mumingc.github.io/kids-school/typing/`
 - Circles: `https://mumingc.github.io/kids-school/circle/`
+- Grade 3 maths review: `https://mumingc.github.io/kids-school/math3/`
 - Kids TV: `https://mumingc.github.io/kids-school/tv/`
