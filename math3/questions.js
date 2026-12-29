@@ -29,16 +29,17 @@ function pie(x, y, r, k, m){
 }
 /* 平分成 k 格的長條，前 m 格塗色 */
 function bar(x, y, w, h, k, m){ var s = "", i; for (i = 0; i < k; i++) s += rect(x + w / k * i, y, w / k, h, i < m ? SUN : "#fff"); return s; }
-/* 秤面：max 是轉一整圈的公克數，step 小格、big 大格，lab(公克) 回傳要寫的字，g 是指針的位置 */
-function scale(max, step, big, lab, g, alt){
-  var cx = 135, cy = 158, R = 104, s = '<path d="M70 26 H200 L186 48 H84 Z" fill="#c9cfd8" stroke="' + INK + '" stroke-width="2"/>' + rect(16, 44, 238, 232, "#dfeccb") + circ(cx, cy, R + 4, "#fff"), v, a, r;
+/* 秤面：R 半徑，max 是轉一整圈的公克數，step 小格、big 大格，lab(公克) 回傳要寫的字，g 是指針的位置 */
+function scale(R, max, step, big, lab, g, alt){
+  var cx = R + 26, cy = R + 48, W = cx * 2, s = '<path d="M' + (cx - 65) + " 6 H" + (cx + 65) + " L" + (cx + 50) + " 28 H" + (cx - 50) + ' Z" fill="#c9cfd8" stroke="' + INK + '" stroke-width="2"/>' + rect(8, 26, W - 16, R * 2 + 44, "#dfeccb") + circ(cx, cy, R + 5, "#fff"), v, a, r, t;
   for (v = 0; v < max; v += step){
-    a = rad(v / max * 360 - 90); r = lab(v) ? 20 : v % big === 0 ? 15 : 8;
-    s += line(cx + R * Math.cos(a), cy + R * Math.sin(a), cx + (R - r) * Math.cos(a), cy + (R - r) * Math.sin(a), INK, lab(v) ? 3 : v % big === 0 ? 2 : 1.2);
-    if (lab(v)) s += text(cx + (R - 37) * Math.cos(a), cy + (R - 33) * Math.sin(a), lab(v), 14);
+    a = rad(v / max * 360 - 90); t = lab(v); r = t ? 22 : v % big === 0 ? 17 : 9;
+    s += line(cx + R * Math.cos(a), cy + R * Math.sin(a), cx + (R - r) * Math.cos(a), cy + (R - r) * Math.sin(a), INK, t ? 3 : v % big === 0 ? 2.2 : 1.3);
+    if (t) s += text(cx + (R - 34 - t.length * 5) * Math.cos(a), cy + (R - 36) * Math.sin(a), t, 16);
   }
   a = rad(g / max * 360 - 90);
-  return svg(270, 282, alt, s + line(cx, cy, cx + (R - 12) * Math.cos(a), cy + (R - 12) * Math.sin(a), RED, 4) + circ(cx, cy, 7, RED, RED));
+  var p = function(d, k){ return n(cx + d * Math.cos(a) - k * Math.sin(a)) + "," + n(cy + d * Math.sin(a) + k * Math.cos(a)); };
+  return svg(W, R * 2 + 78, alt, s + '<polygon points="' + p(0, 4) + " " + p(R - 1, 0) + " " + p(0, -4) + '" fill="' + RED + '"/>' + circ(cx, cy, 8, RED, RED));
 }
 /* 表格：第一列是標題；side = 第一欄也是標題 */
 function table(rows, cap, side){
@@ -107,10 +108,10 @@ var Q = [
 
 /* ---------- 3 公斤與公克 ---------- */
 { p:3, lv:1, q:"這是一個 3 公斤秤。指針指的是幾公斤幾公克？", b:[{ a:1, u:"公斤" }, { a:600, u:"公克" }],
-  fig:scale(3000, 100, 500, function(v){ return v % 1000 === 0 ? (v ? v / 1000 + "公斤" : "0") : ""; }, 1600, "3 公斤秤的秤面，1 公斤分成 10 小格，指針過了 1 公斤再 6 小格"),
+  fig:scale(122, 3000, 100, 500, function(v){ return v % 1000 === 0 ? (v ? v / 1000 + " 公斤" : "0") : ""; }, 1600, "3 公斤秤的秤面，1 公斤分成 10 小格，指針過了 1 公斤再 6 小格"),
   h:"1 公斤分成 10 小格，1 小格是 100 公克。", s:["指針過了 1 公斤，再多 6 小格。", "1 小格是 100 公克，6 小格是 600 公克。", "一共是 1 公斤 600 公克。"] },
 { p:3, lv:2, q:"這是一個 1 公斤秤。指針指的是幾公克？", b:[{ a:370, u:"公克" }],
-  fig:scale(1000, 10, 50, function(v){ return v % 100 === 0 ? String(v) : ""; }, 370, "1 公斤秤的秤面，每 100 公克分成 10 小格，指針在 300 和 400 之間"),
+  fig:scale(152, 1000, 10, 50, function(v){ return v % 100 === 0 ? String(v) : ""; }, 370, "1 公斤秤的秤面，每 100 公克分成 10 小格，指針在 300 和 400 之間"),
   h:"從 300 到 400 有 10 小格，1 小格是幾公克？", s:["100 公克分成 10 小格，1 小格是 10 公克。", "指針過了 300 公克，再多 7 小格，就是 70 公克。", "一共是 370 公克。"] },
 { p:3, lv:1, t:"mc", q:"一顆雞蛋大約有多重？", o:["60 公克", "6 公斤", "60 公斤", "600 公斤"], a:0,
   h:"拿過 1 公斤的米嗎？一顆雞蛋比它輕很多。", s:["雞蛋很輕，要用公克來量。", "一顆雞蛋大約 60 公克。"] },
