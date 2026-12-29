@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>三上數學期末總複習 50 題 · Kids School</title>
-<meta name="description" content="三年級上學期數學期末複習：角與形狀、除法、公斤與公克、分數、列表與規律，50 題，有圖、提示和逐步解析。">
+<title>三上數學期末總複習 70 題 · Kids School</title>
+<meta name="description" content="三年級上學期數學期末複習：角與形狀、除法、公斤與公克、分數、列表與規律，50 題加 20 題難題，有圖、提示和逐步解析。">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
-/* 三上數學期末總複習 50 題。題庫在 questions.js（window.MATH3），這一頁負責出題、對答案和記錄。
+/* 三上數學期末總複習 70 題。題庫在 questions.js（window.MATH3），這一頁負責出題、對答案和記錄。
    進度只存在這台裝置：localStorage ks.math3.<who>。樣式和做法照 ../circle/。 */
 :root{
   color-scheme:light;
@@ -98,7 +98,7 @@ details ul{margin:8px 0 0;padding-left:20px}
 <body>
 <div class="wrap" id="app"></div>
 <noscript><div class="wrap"><p>這一頁需要 JavaScript 才能出題。</p></div></noscript>
-<script src="questions.js"></script>
+<script src="questions.js?v=2"></script>
 <script>
 "use strict";
 var app = document.getElementById("app"), PARTS = window.MATH3.parts, Q = window.MATH3.q;
@@ -141,7 +141,7 @@ function home(){
   window.scrollTo(0, 0);
   var n = Object.keys(S.r).length, first = Q.filter(function(q, i){ return S.r[i] === 1; }).length, bad = missed();
   var h = '<div class="top"><a href="../' + (qk && WHO[qk] ? "?k=" + qk : "") + '">← Kids School</a><span class="who">' + WHO[who] + '</span></div>' +
-    '<div class="card"><h1>🧮 三上數學期末總複習</h1><p>一共 50 題。準備紙和筆，慢慢想。答錯會給提示，可以再試一次。不用一天做完！</p>' +
+    '<div class="card"><h1>🧮 三上數學期末總複習</h1><p>前面 50 題是複習，最後 20 題是難題，想挑戰再做。準備紙和筆，慢慢想。答錯會給提示，可以再試一次。不用一天做完！</p>' +
     (n ? '<p class="soft">做了 ' + n + ' / ' + Q.length + ' 題，第一次就答對 ' + first + ' 題。</p>' : "") + '<div class="secs">';
   PARTS.forEach(function(P){
     var ids = idsOf(P.id), d = ids.filter(done).length, ok = ids.filter(function(i){ return S.r[i] === 1; }).length;
@@ -153,6 +153,7 @@ function home(){
     '<div class="card"><details><summary>給爸爸媽媽的說明</summary><ul>' +
     "<li>範圍是翰林版三年級上學期的第五到第九單元（角與形狀、除法、公斤與公克、分數、列表與規律），單元名稱照學校公開的 115 學年度課程計畫。這一頁和翰林出版社沒有關係。</li>" +
     "<li>題目和圖是 Claude 為 Kids School 出的，不是課本、習作或考卷的題目，難度沒有經過學生試做校準。★ 是我們自己分的難度。</li>" +
+    "<li>最後 20 題難題用的還是三上學過的算法，難在要多想幾步：倒著想、把可能的情況排出來、分辨用不到的數字、比較不同的買法。一般考試不一定會考這麼難，卡住很正常，可以陪孩子畫圖。</li>" +
     "<li>除法都在九九乘法的範圍裡，分數的分母不超過 12，也不超過 1。二、三位數除以一位數、分數的加減是三下的內容，這裡沒有出。</li>" +
     "<li>每題有兩次機會：第一次答錯會給提示，第二次答錯會看到答案和解析。</li>" +
     "<li>進度只存在這台裝置的瀏覽器，不會上傳。</li></ul>" +
@@ -177,7 +178,7 @@ function play(P, ids, k, redo){
     var i = ids[k], q = Q[i], old = state(i), tries = 0, pick = null, last = k === ids.length - 1;
     var h = '<div class="top"><button type="button" id="hm">← 回目錄</button><span class="who">' + P.emo + " " + P.name + '</span></div><div class="card"><div class="nav" role="group" aria-label="選題目">';
     ids.forEach(function(j, n){ var s = state(j); h += '<button type="button" data-j="' + n + '"' + (n === k ? ' aria-current="true"' : "") + ' class="' + (s == null ? "" : "r" + s) + '" aria-label="第 ' + (j + 1) + " 題" + (s == null ? "" : s === 1 ? "，答對" : s === 2 ? "，第二次答對" : "，看過解答") + '">' + (j + 1) + "</button>"; });
-    h += '</div><div class="meta"><span>第 ' + (i + 1) + ' 題</span><span class="lv" aria-label="難度 ' + q.lv + ' 顆星">' + "★".repeat(q.lv) + "☆".repeat(3 - q.lv) + "</span>" +
+    h += '</div><div class="meta"><span>第 ' + (i + 1) + ' 題</span><span class="lv" aria-label="' + (q.lv > 3 ? "難題" : "難度 " + q.lv + " 顆星") + '">' + (q.lv > 3 ? "🔥 難題" : "★".repeat(q.lv) + "☆".repeat(3 - q.lv)) + "</span>" +
       "</div>" +
       '<div class="q">' + rich(q.q) + "</div>" + (q.fig ? '<div class="fig">' + q.fig + "</div>" : "");
     if (q.t === "mc") h += '<div class="opts">' + q.o.map(function(o, j){ return '<button type="button" data-o="' + j + '">' + rich(o) + "</button>"; }).join("") + "</div>";
