@@ -24,6 +24,7 @@ A small collection of static learning websites I build for my kids.
 | 15 | [`typing/`](typing/) | 打字勇者 · Typing Quest | 打怪打字練習（要用有鍵盤的電腦），英打和注音中打各六關：基準鍵 → 上排 → 下排 →（中打多一關數字列和聲調）→ 單字／詞語 → 句子，每關一隻魔王。準確率比速度重要；同一個鍵錯兩次就變成下一隻怪。題庫在 `pack-en.js`、`pack-zy.js`，角色圖在 `monsters.js`（想換成自己畫的圖，把 PNG 放進 `typing/images/` 再填檔名）。對錯看實體鍵，中文輸入法開著也能玩。進度存在裝置（`ks.type.<who>`）。 |
 | 16 | [`circle/`](circle/) | 圓與圓周 50 題 · Circles | 給大孩的數學練習，小六到國一、偏難：暖身 5、倒推與比例 10、扇形與周長 10、塗色圖形 15、綜合挑戰 10。圓周率用 3.14；答錯先給提示、可以再試一次，每題有解析，另有錯題再挑戰。題目和圖是自己出的，題庫在 `questions.js`（圖用 `fig()` 照比例畫）。進度只存在裝置（`ks.circle.<who>`）。首頁的「數學廣場」區。 |
 | 17 | [`math3/`](math3/) | 三上數學期末總複習 70 題 · Grade 3 Math Review | 給中孩的數學練習，範圍是翰林版三上第五到第九單元：角與形狀 8、除法 10、公斤與公克 10、分數 9、列表與規律 8、綜合挑戰 5，另有難題 20（兩段各 10 題，`lv:4`）。做法照 `circle/`：答錯先給提示、可以再試一次，每題有解析，另有錯題再挑戰；答案可以是一格、兩格（幾公斤幾公克、商和餘數）或分數。題目和圖是自己出的，題庫在 `questions.js`。進度只存在裝置（`ks.math3.<who>`）。首頁的「數學廣場」區。 |
+| 18 | [`tower/`](tower/) | 數學燈塔 · Maths Lighthouse | 把 `math3/` 的 70 題做成爬塔遊戲：7 層、一層 10 題，答對一題點亮一盞燈。第 1、2 樓基本題，3、4 樓多想一步，5 樓綜合，6、7 樓難題。答錯給提示再試一次，第二次答錯看解析後繼續，不計時、不掉樓、不會卡關。第 2、4、6、7 樓上面有休息站，出之前沒有一次答對的題型（最多 6 題，66 種題會換數字）。題目直接用 `math3/questions.js`，沒有另外抄；**題號是陣列的位置，題庫的新題只能加在最後面**。樓層表在 `floors.js`（三下的樓層加在那裡，做法寫在檔案開頭），換數字的題目在 `twins.js`。進度只存在裝置（`ks.tower.<who>`），和 `math3/` 分開。首頁的「數學廣場」區。 |
 
 ## Kids TV 家庭小電視（`tv/`）
 
@@ -133,4 +134,5 @@ Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `(root
 - Typing Quest: `https://mumingc.github.io/kids-school/typing/`
 - Circles: `https://mumingc.github.io/kids-school/circle/`
 - Grade 3 maths review: `https://mumingc.github.io/kids-school/math3/`
+- Maths lighthouse (tower game): `https://mumingc.github.io/kids-school/tower/`
 - Kids TV: `https://mumingc.github.io/kids-school/tv/`

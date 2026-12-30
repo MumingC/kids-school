@@ -1,7 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>test seed (temporary)</title><script>
-// temporary, for testing only: ?u=<floors done>&k=<questions done on the next floor>&w=<every n-th wrong>
-var p=new URLSearchParams(location.search),u=+p.get("u"),k=+p.get("k"),w=+p.get("w")||0;
-document.write('<script src="floors.js"><\/script>');
-onload=function(){var S={r:{},a:{},t:{},fix:{},pass:{},stop:null},c=0;TOWER.sections[0].floors.forEach(function(f,i){f.q.forEach(function(q,j){if(i<u||(i===u&&j<k)){c++;S.r["3a-"+q]=w&&c%w===0?(c/w%2?0:2):1;}});if(i<u-(p.get("s")?1:0)&&f.stop)S.pass[i+1]=1;});
-localStorage.setItem("ks.tower.m",JSON.stringify(S));location.replace("./?k=m");};
-</script>
