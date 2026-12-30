@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill:hover{background:rgba(255,255,255,.24)}
 
 /* ---------- 燈塔 ---------- */
-.sky{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(#0c1c2f 0,#17334e 30%,#2c5a78 58%,#94798a 78%,#e2a07c 90%,#f3c79b 100%)}
+.sky{position:relative;min-height:100vh;overflow:hidden;overflow:clip;background:linear-gradient(#0c1c2f 0,#17334e 30%,#2c5a78 58%,#94798a 78%,#e2a07c 90%,#f3c79b 100%)}
 .stars{position:absolute;inset:0 0 auto;height:62%;opacity:.85;background-image:radial-gradient(1.6px 1.6px at 40px 60px,#fff,transparent),radial-gradient(1.2px 1.2px at 170px 130px,#fff,transparent),radial-gradient(2px 2px at 260px 40px,#ffe9b0,transparent),radial-gradient(1.2px 1.2px at 330px 210px,#fff,transparent),radial-gradient(1.5px 1.5px at 95px 250px,#fff,transparent);background-size:380px 290px;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
 .sea{position:absolute;left:0;right:0;bottom:0;height:120px;background:#1b4d5a}
 .sea svg{position:absolute;left:0;bottom:100%;width:100%;height:18px;margin-bottom:-1px}
@@ -78,11 +78,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fl.lock{color:#fff}
 .fl.lock:not(.red){color:#1d2a3a}
 .fl.now .wall{filter:drop-shadow(0 0 14px rgba(255,207,74,.75))}
-.fl.now{z-index:3}
-.dk{position:relative;display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;text-align:left;min-height:72px;padding:0 10px 0 16px;z-index:2;margin:0 auto}
+.tower>.fl.now{z-index:3}
+.dk{position:relative;display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;text-align:left;min-height:72px;padding:0 10px 0 16px;z-index:2;isolation:isolate;margin:0 auto}
 .dk::before{content:"";position:absolute;inset:26px 0 0;background:repeating-linear-gradient(90deg,#33465c 0 4px,transparent 4px 22px),linear-gradient(#33465c 0 5px,transparent 5px),var(--night2);border-radius:6px 6px 0 0}
 .dk::after{content:"";position:absolute;left:-8px;right:-8px;bottom:0;height:11px;background:#33465c;border-radius:4px}
-.dk>span{position:relative;z-index:1}
+.dk .core{position:absolute;left:4%;right:4%;top:0;height:40px;background:linear-gradient(90deg,#cdbb95 86%,#b5a27b 86%);z-index:-1}
+.dk.lock .core{filter:saturate(.55) brightness(.6)}
+.dk>.t,.dk>.slot{position:relative;z-index:1}
 .dk .t{flex:1;font-weight:900;font-size:16px;line-height:1.3;padding:30px 0 14px;text-shadow:0 1px 3px #0c1c2f,0 0 6px #0c1c2f}
 .dk .t small{display:block;font-size:13px;font-weight:700}
 .dk .slot{align-self:flex-end;margin-bottom:9px}
@@ -96,9 +98,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}
 .soon{position:relative;text-align:center;color:#fff;padding:26px 0 0}
 .soon svg{display:block;width:100%;height:auto}
-.soon p{position:absolute;left:12%;right:12%;top:48%;font-size:15px;font-weight:700;line-height:1.5;text-shadow:0 1px 4px #0c1c2f}
+.soon p{position:absolute;left:20%;right:20%;top:34%;font-size:15px;font-weight:700;line-height:1.5;text-shadow:0 1px 4px #0c1c2f}
 .soon p b{display:block;font:400 21px/1.3 var(--title)}
-.foot{position:relative;height:150px;z-index:0}
+.foot{position:relative;height:150px;margin-top:-34px;z-index:0}
+.tower>.fl{z-index:1}
 .foot svg{position:absolute;left:-8%;bottom:0;width:116%;height:150px}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(12,28,47,.86) 45%)}
 .dock .btn{width:min(100%,400px)}
@@ -127,7 +130,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stairs .glow{transform-box:fill-box;transform-origin:center;animation:pop .45s ease-out}
 @keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.35)}100%{transform:none}}
 .hop{animation:hop .5s ease-out}
-@keyframes hop{0%{transform:translate(-50px,7px)}50%{transform:translate(-24px,-20px)}100%{transform:none}}
+@keyframes hop{0%{transform:translate(var(--w),5px)}50%{transform:translate(calc(var(--w)/2),-12px)}100%{transform:none}}
 .card{background:#fffdf7;border-radius:4px 4px 22px 22px;padding:20px 22px 24px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .card.solo{border-radius:22px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;font-weight:700;color:var(--soft)}
@@ -261,7 +264,7 @@ function win(c){ return '<i class="w ' + c + '"></i>'; }
 
 /* ---------- 燈塔畫面 ---------- */
 var LAMPROOM = '<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M150 8v22" stroke="#33465c" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="9" r="6" fill="#d9a53a"/><path d="M84 78q8-48 66-52 58 4 66 52z" fill="#bf4630" stroke="#1d2a3a" stroke-width="3"/><path d="M150 26q-24 14-26 52M150 26q24 14 26 52" fill="none" stroke="#8f3020" stroke-width="3"/><rect x="94" y="78" width="112" height="80" fill="GLASS" stroke="#1d2a3a" stroke-width="3"/>LIGHT<path d="M131 79v78M169 79v78M95 118h110" stroke="#1d2a3a" stroke-width="3" opacity=".55"/><rect x="78" y="154" width="144" height="13" rx="4" fill="#33465c"/><path d="M40 200v-34h220v34" fill="none" stroke="#33465c" stroke-width="5"/><path d="M62 168v32M84 168v32M106 168v32M128 168v32M150 168v32M172 168v32M194 168v32M216 168v32M238 168v32" stroke="#33465c" stroke-width="3.5"/><path d="M84 167h132l4 33H80z" fill="#1b3a57" opacity=".85"/></svg>';
-var CLOUDS = '<svg viewBox="0 0 400 230" aria-hidden="true"><g fill="none" stroke="#a9c3d6" stroke-width="2.5" stroke-dasharray="7 8"><path d="M118 210V26h164v184M118 87h164M118 148h164"/><path d="M200 26V6"/></g><path d="M200 6h86l-12 14v16" fill="none" stroke="#a9c3d6" stroke-width="4"/><g fill="#3d6480"><ellipse cx="80" cy="200" rx="76" ry="26"/><ellipse cx="170" cy="190" rx="70" ry="30"/><ellipse cx="270" cy="198" rx="90" ry="30"/><ellipse cx="350" cy="208" rx="60" ry="20"/></g><g fill="#527c98"><ellipse cx="120" cy="212" rx="90" ry="20"/><ellipse cx="290" cy="214" rx="96" ry="18"/></g></svg>';
+var CLOUDS = '<svg viewBox="0 0 400 230" style="overflow:visible" aria-hidden="true"><g fill="none" stroke="#a9c3d6" stroke-width="2.5" stroke-dasharray="7 8"><path d="M62 210 70 34h260l8 176M200 34V8"/></g><path d="M200 8h92v16l-7 9m7-9 7 9" fill="none" stroke="#a9c3d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#3d6480"><ellipse cx="70" cy="202" rx="70" ry="24"/><ellipse cx="170" cy="192" rx="74" ry="30"/><ellipse cx="275" cy="198" rx="86" ry="28"/><ellipse cx="350" cy="208" rx="56" ry="18"/></g><g fill="#527c98"><ellipse cx="120" cy="212" rx="90" ry="17"/><ellipse cx="290" cy="214" rx="90" ry="15"/></g></svg>';
 function tower(from){
   var P = pos(), bad = missed().length, N = FL.length, tl = lit(), top = P.kind === "top";
   if (S.stop && !(S.stop.n === 0 || (P.kind === "stop" && P.f.n === S.stop.n))) S.stop = null;
@@ -271,7 +274,7 @@ function tower(from){
     '<div class="panel"><h1>數學燈塔</h1><p class="lead">' + (top ? (bad ? "你爬到塔頂了，燈塔的大燈亮了！還有幾盞小燈可以更亮。" : "你爬到塔頂，全部的燈都最亮。船都看得到你！") : "一層 10 題，答對一題點亮一盞燈。答錯不會掉下去，看看提示再試一次。") + '</p><p class="cnt">亮了 ' + tl + " / " + ALL.length + " 盞燈</p>" +
     '<div class="key"><span>' + win("on") + "一次答對</span><span>" + win("half") + "看提示後答對</span><span>" + win("dim") + "等你來點亮</span></div>" +
     (label ? '<button class="btn cta" type="button" data-go>' + label + "</button>" : "") + '</div><div class="tw"><div class="tower">';
-  h += '<div class="foot"><svg viewBox="0 0 460 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150q10-52 58-56 10-40 62-44 24-30 60-28h110q44-6 62 32 48 0 58 42 44 6 50 54z" fill="#33465c"/><path d="M30 150q8-34 50-34 20-30 64-26 30-24 74-18 50-14 86 14 50-4 60 30 46 0 52 34z" fill="#26384c"/></svg></div>';
+  h += '<div class="foot"><svg viewBox="0 0 460 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 14 112 44 96 62 58 104 36 132 14 188 6 262 12 318 8 352 40 392 52 408 92 442 108 460 150z" fill="#3a4d63"/><path d="M62 58 104 36 132 14 150 62 96 104zM318 8 352 40 392 52 340 84z" fill="#4b6079"/><path d="M96 104 150 62 236 88 340 84 408 92 442 108 460 150H0L14 112z" fill="#26384c"/><path d="M150 62 236 88 210 150H120z" fill="#30455c"/></svg></div>';
   FL.forEach(function(f, i){
     var a = i / N * 10.5, b = (i + 1) / N * 10.5, red = i % 2 === 1, is = P.kind === "floor" && P.f === f, ok = full(f), lock = !ok && !is;
     var L = f.ids.map(lamp);
@@ -280,7 +283,7 @@ function tower(from){
       '<span class="no">' + f.n + "<small>樓</small></span>" + '<span class="mid">' + f.name + "<small>" + f.about + '</small><span class="wins">' + L.map(win).join("") + '</span></span><span class="slot">' + (is ? '<span class="me">' + FOX + "</span>" : ok ? item(f.item) : "") + "</span></button>";
     if (f.stop){
       var here = P.kind === "stop" && P.f === f, ps = S.pass[f.n], wd = 100 - 2 * b + 3;
-      h += '<button type="button" class="dk' + (here ? " now" : "") + '" data-s="' + f.n + '" style="width:' + wd + '%"><span class="t">休息站<small>' + (here ? "有 " + Math.min(6, bad) + " 盞燈等你" : ps ? "通過了" : "複習沒有一次答對的題目") + '</small></span><span class="slot">' + (here ? '<span class="me">' + FOX + "</span>" : "") + "</span></button>";
+      h += '<button type="button" class="dk' + (here ? " now" : ps ? "" : " lock") + '" data-s="' + f.n + '" style="width:' + wd + '%"><i class="core"></i><span class="t">休息站<small>' + (here ? "有 " + Math.min(6, bad) + " 盞燈等你" : ps ? "通過了" : "複習沒有一次答對的題目") + '</small></span><span class="slot">' + (here ? '<span class="me">' + FOX + "</span>" : "") + "</span></button>";
     }
   });
   h += '<div class="head" style="width:78%">' + (top ? '<div class="beam"></div>' : "") + LAMPROOM.replace("GLASS", top ? "#fff0b8" : "#2a4c68").replace("LIGHT", top ? '<circle cx="150" cy="116" r="30" fill="#ffcf4a"/><circle cx="150" cy="116" r="17" fill="#fffbe6"/>' : '<circle cx="150" cy="120" r="15" fill="#48697f"/>') + (top ? '<span class="me">' + FOX + "</span>" : "") + "</div>";
@@ -320,16 +323,16 @@ function grown(){
 
 /* 樓梯：一題一階，做完一題點亮一盞 */
 function stairs(L, k, pop, hop){
-  var n = L.length, W = 50, H = 132, s = '<svg viewBox="0 0 ' + (n * W) + " " + H + '" role="img" aria-label="第 ' + (k + 1) + " 題，一共 " + n + ' 題" style="max-height:170px">';
+  var n = L.length, W = (window.innerWidth >= 700 ? 760 : 500) / n, H = 132, s = '<svg viewBox="0 0 ' + (n * W) + " " + H + '" role="img" aria-label="第 ' + (k + 1) + " 題，一共 " + n + ' 題">';
   L.forEach(function(c, i){
-    var x = i * W, y = 122 - i * 7;
+    var x = i * W, y = 122 - i * 5;
     s += '<rect x="' + x + '" y="' + y + '" width="' + (W + .5) + '" height="' + (H - y) + '" fill="' + (i % 2 ? "#e6d5b2" : "#f7ecd6") + '"/><rect x="' + x + '" y="' + y + '" width="' + (W + .5) + '" height="4" fill="#bf4630"/>';
-    var cy = y - 84 + 14, cx = x + W / 2, on = c === "on" || c === "half";
+    var cy = y - 64, cx = x + W / 2, on = c === "on" || c === "half";
     s += '<g' + (i === pop && on ? ' class="glow"' : "") + ">" + (on ? '<circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#ffcf4a" opacity="' + (c === "on" ? .32 : .14) + '"/>' : "") +
       '<path d="M' + (cx - 8) + " " + (cy + 10) + "v-14a8 8 0 0 1 16 0v14z\" fill=\"" + (c === "on" ? "#ffcf4a" : "#22384f") + '" stroke="' + (on ? "#fff0b8" : "#5b7591") + '" stroke-width="2"/>' +
       (c === "half" ? '<path d="M' + (cx - 7) + " " + cy + "h14v9h-14z\" fill=\"#ffcf4a\"/>" : c === "dim" ? '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#9cc4e4"/>' : "") + "</g>";
   });
-  if (k >= 0) s += '<g transform="translate(' + (k * W + 4) + " " + (122 - k * 7 - 51) + ')"><g' + (hop ? ' class="hop"' : "") + '>' + FOX.replace("<svg ", '<svg width="42" height="52" ') + "</g></g>";
+  if (k >= 0) s += '<g transform="translate(' + (k * W + W / 2 - 21) + " " + (122 - k * 5 - 51) + ')"><g' + (hop ? ' class="hop" style="--w:' + -W + 'px"' : "") + '>' + FOX.replace("<svg ", '<svg width="42" height="52" ') + "</g></g>";
   return s + "</svg>";
 }
 
