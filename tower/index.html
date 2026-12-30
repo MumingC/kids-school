@@ -323,16 +323,16 @@ function grown(){
 
 /* 樓梯：一題一階，做完一題點亮一盞 */
 function stairs(L, k, pop, hop){
-  var n = L.length, W = (window.innerWidth >= 700 ? 760 : 500) / n, H = 132, s = '<svg viewBox="0 0 ' + (n * W) + " " + H + '" role="img" aria-label="第 ' + (k + 1) + " 題，一共 " + n + ' 題">';
+  var n = L.length, W = (window.innerWidth >= 700 ? 760 : 500) / n, H = 134, s = '<svg viewBox="0 0 ' + (n * W) + " " + H + '" role="img" aria-label="第 ' + (k + 1) + " 題，一共 " + n + ' 題">';
   L.forEach(function(c, i){
-    var x = i * W, y = 122 - i * 5;
+    var x = i * W, y = 124 - i * 5;
     s += '<rect x="' + x + '" y="' + y + '" width="' + (W + .5) + '" height="' + (H - y) + '" fill="' + (i % 2 ? "#e6d5b2" : "#f7ecd6") + '"/><rect x="' + x + '" y="' + y + '" width="' + (W + .5) + '" height="4" fill="#bf4630"/>';
-    var cy = y - 64, cx = x + W / 2, on = c === "on" || c === "half";
+    var cy = y - 67, cx = x + W / 2, on = c === "on" || c === "half";
     s += '<g' + (i === pop && on ? ' class="glow"' : "") + ">" + (on ? '<circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#ffcf4a" opacity="' + (c === "on" ? .32 : .14) + '"/>' : "") +
       '<path d="M' + (cx - 8) + " " + (cy + 10) + "v-14a8 8 0 0 1 16 0v14z\" fill=\"" + (c === "on" ? "#ffcf4a" : "#22384f") + '" stroke="' + (on ? "#fff0b8" : "#5b7591") + '" stroke-width="2"/>' +
       (c === "half" ? '<path d="M' + (cx - 7) + " " + cy + "h14v9h-14z\" fill=\"#ffcf4a\"/>" : c === "dim" ? '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#9cc4e4"/>' : "") + "</g>";
   });
-  if (k >= 0) s += '<g transform="translate(' + (k * W + W / 2 - 21) + " " + (122 - k * 5 - 51) + ')"><g' + (hop ? ' class="hop" style="--w:' + -W + 'px"' : "") + '>' + FOX.replace("<svg ", '<svg width="42" height="52" ') + "</g></g>";
+  if (k >= 0) s += '<g transform="translate(' + (k * W + W / 2 - 21) + " " + (124 - k * 5 - 51) + ')"><g' + (hop ? ' class="hop" style="--w:' + -W + 'px"' : "") + '>' + FOX.replace("<svg ", '<svg width="42" height="52" ') + "</g></g>";
   return s + "</svg>";
 }
 
