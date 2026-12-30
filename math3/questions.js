@@ -246,5 +246,6 @@ var Q = [
 { p:8, lv:4, t:"mc", q:"今天是星期三。再過 30 天是星期幾？", o:["星期四", "星期五", "星期六", "星期日"], a:1,
   h:"每 7 天會回到同一個星期幾。30 裡面有幾個 7，還多幾天？", s:["30 ÷ 7 ＝ 4……2", "過了 4 個星期，還是星期三。", "再多 2 天，就是星期五。"] }
 ];
-window.MATH3 = { parts:PARTS, q:Q };
+/* draw：畫圖工具也給 ../tower/ 用（複習關換數字重畫）。題號（q 的位置）兩邊都在用，新題只能加在最後面。 */
+window.MATH3 = { parts:PARTS, q:Q, draw:{ INK:INK, SUN:SUN, SOFT:SOFT, BLUE:BLUE, RED:RED, svg:svg, line:line, rect:rect, circ:circ, text:text, poly:poly, angle:angle, pie:pie, bar:bar, scale:scale, table:table, three:three } };
 })();
