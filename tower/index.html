@@ -183,7 +183,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <noscript><p style="color:#fff;padding:20px">這一頁需要 JavaScript 才能出題。</p></noscript>
 <script src="../math3/questions.js?v=4"></script>
 <script src="floors.js?v=1"></script>
-<script src="twins.js?v=1"></script>
+<script src="twins.js?v=2"></script>
 <script>
 "use strict";
 var app = document.getElementById("app");
@@ -283,7 +283,7 @@ function tower(from){
       '<span class="no">' + f.n + "<small>樓</small></span>" + '<span class="mid">' + f.name + "<small>" + f.about + '</small><span class="wins">' + L.map(win).join("") + '</span></span><span class="slot">' + (is ? '<span class="me">' + FOX + "</span>" : ok ? item(f.item) : "") + "</span></button>";
     if (f.stop){
       var here = P.kind === "stop" && P.f === f, ps = S.pass[f.n], wd = 100 - 2 * b + 3;
-      h += '<button type="button" class="dk' + (here ? " now" : ps ? "" : " lock") + '" data-s="' + f.n + '" style="width:' + wd + '%"><i class="core"></i><span class="t">休息站<small>' + (here ? "有 " + Math.min(6, bad) + " 盞燈等你" : ps ? "通過了" : "複習沒有一次答對的題目") + '</small></span><span class="slot">' + (here ? '<span class="me">' + FOX + "</span>" : "") + "</span></button>";
+      h += '<button type="button" class="dk' + (here ? " now" : ps ? "" : " lock") + '" data-s="' + f.n + '" style="width:' + wd + '%"><i class="core"></i><span class="t">休息站<small>' + (here ? "有 " + (S.stop ? S.stop.items.filter(function(x){ return x.r == null; }).length : Math.min(6, bad)) + " 盞燈等你" : ps ? "通過了" : "複習沒有一次答對的題目") + '</small></span><span class="slot">' + (here ? '<span class="me">' + FOX + "</span>" : "") + "</span></button>";
     }
   });
   h += '<div class="head" style="width:78%">' + (top ? '<div class="beam"></div>' : "") + LAMPROOM.replace("GLASS", top ? "#fff0b8" : "#2a4c68").replace("LIGHT", top ? '<circle cx="150" cy="116" r="30" fill="#ffcf4a"/><circle cx="150" cy="116" r="17" fill="#fffbe6"/>' : '<circle cx="150" cy="120" r="15" fill="#48697f"/>') + (top ? '<span class="me">' + FOX + "</span>" : "") + "</div>";
