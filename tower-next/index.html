@@ -420,8 +420,9 @@ function stairs(L, k, pop, hop){
 
 /* ---------- 出題、對答案 ---------- */
 /* 每一格都填數字，三下有小數；全形數字、逗號、空白和多打的單位都沒關係（寫「3 萬」這種國字的數不收） */
-function parse(s){
+function parse(s, u){                                          // u：這一格的單位，跟著一起打進去也可以（7 億、3 公分）
   s = String(s == null ? "" : s); if (s.normalize) s = s.normalize("NFKC");
+  s = s.replace(/\s/g, ""); if (u && s.length > u.length && s.slice(-u.length) === u) s = s.slice(0, -u.length);
   s = s.replace(/[,\s]/g, "").replace(/[。·・]/g, ".").replace(/^([\d.]+)(?:(?![十百千萬億兆點])[\u4e00-\u9fff°%])+$/, "$1");
   return /^\d{1,13}(\.\d{1,4})?$/.test(s) ? parseFloat(s) : /^\.\d{1,4}$/.test(s) ? parseFloat("0" + s) : null;
 }
@@ -458,7 +459,7 @@ function ask(o){
   function paint(good){ inp.forEach(function(x, j){ x.classList.toggle("right", !!good[j]); x.classList.toggle("wrong", !good[j]); }); }
   function lock(r, mine){
     chk.hidden = true; $("give").hidden = true; $("nx").hidden = false;
-    if (!mc){ inp.forEach(function(x){ x.disabled = true; }); paint(right(q, inp.map(function(x){ return parse(x.value); }))); }
+    if (!mc){ inp.forEach(function(x){ x.disabled = true; }); paint(right(q, inp.map(function(x, i){ return parse(x.value, q.b && q.b[i].u); }))); }
     else app.querySelectorAll("[data-o]").forEach(function(b){ var j = +b.dataset.o; b.disabled = true; b.className = j === q.a ? "right" : j === mine ? "wrong" : ""; });
     msg.innerHTML = '<div class="box ' + (r ? "ok" : "no") + '"><b>' + (r === 1 ? "答對了，燈亮了！" : r === 2 ? "想通了，燈亮了！" : "答案是 " + answer(q) + "。" + (ro ? "" : "看懂了再往上爬，休息站會再遇到這種題目。")) + "</b><ol>" + q.s.map(function(x){ return "<li>" + rich(x) + "</li>"; }).join("") + "</ol></div>";
   }
@@ -469,7 +470,7 @@ function ask(o){
   }
   function hint(){ msg.innerHTML = '<div class="box hint"><b>' + (o.tried && tries === 1 && pick == null && !vals().join("") ? "這題剛剛試過一次，再想一想。" : "這盞燈還沒亮，再試一次。") + "</b><br>提示：" + rich(q.h) + "</div>"; $("give").hidden = false; }
   function check(){
-    var v = mc ? pick : inp.map(function(x){ return parse(x.value); });
+    var v = mc ? pick : inp.map(function(x, i){ return parse(x.value, q.b && q.b[i].u); });
     if (!mc && v.indexOf(null) >= 0){ msg.innerHTML = '<div class="box hint">每一格都要填一個數字喔。（這次不算錯）</div>'; inp[v.indexOf(null)].focus(); return; }
     var good = mc ? [v === q.a] : right(q, v), mine = mc ? v : vals();
     if (good.every(Boolean)){ settle(tries ? 2 : 1, mine); return; }
