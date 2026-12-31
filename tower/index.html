@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>數學燈塔 · Kids School</title>
-<meta name="description" content="爬塔練數學：一層 10 題，答對一題點亮一盞燈。三年級上學期 7 層、下學期 10 層，有提示、解析和複習的休息站。">
+<meta name="description" content="爬塔練國小三到六年級數學：一層 10 題，答對一題點亮一盞燈，每個年級都能直接開始，有提示、解析和複習的休息站。">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#10243a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310243a'/%3E%3Cpath d='M36 40h28l8 50H28z' fill='%23f7ecd6'/%3E%3Cpath d='M34 54h32l3 17H31z' fill='%23bf4630'/%3E%3Crect x='38' y='22' width='24' height='18' fill='%23ffcf4a'/%3E%3Cpath d='M34 22 50 8l16 14z' fill='%23bf4630'/%3E%3C/svg%3E">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
 /* 數學燈塔：一層 10 題，答對一題點亮一盞燈，爬完一層往上一層。
-   floors.js = 樓層表（再往上加看那裡）；三上題庫直接用 ../math3/questions.js，twins.js = 三上的換數字題；questions-3b.js = 三下的題庫和換數字題。
+   floors.js = 樓層表（再往上加看那裡）；三上題庫直接用 ../math3/questions.js，twins.js = 三上的換數字題；questions-3b.js = 三下的題庫和換數字題；四年級以上每個學期一個 questions-*.js，共用 kit.js。
    進度只存在這台裝置：localStorage ks.tower.<who>，和 ../math3/ 的紀錄分開。 */
 :root{
   color-scheme:light;
@@ -45,7 +45,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sea svg{position:absolute;left:0;bottom:100%;width:100%;height:18px;margin-bottom:-1px}
 .stage{position:relative;max-width:1080px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-size:15px;font-weight:700}
+.lift{position:sticky;top:0;z-index:15;display:flex;gap:6px;margin:8px -14px 0;padding:8px 14px;background:rgba(12,28,47,.88)}
+.lift button{flex:1;min-height:50px;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;padding:4px 2px;line-height:1.25;font-size:16px}
+.lift b{display:block;font-weight:900}
+.lift small{font-size:12px;font-weight:700;opacity:.9}
+.lift [aria-current]{background:var(--lamp);color:var(--ink)}
 .panel{color:#fff;padding:18px 4px 8px}
+.panel .cnt small{font-size:14px}
 .panel h1{font-size:44px;letter-spacing:.02em}
 .panel .lead{margin-top:4px;font-size:17px;max-width:24em}
 .panel .cnt{margin-top:12px;font-weight:900;font-size:18px;color:var(--lamp)}
@@ -105,8 +111,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .soon svg{display:block;width:100%;height:auto}
 .soon p{position:absolute;left:20%;right:20%;top:34%;font-size:15px;font-weight:700;line-height:1.5;text-shadow:0 1px 4px #0c1c2f}
 .soon p b{display:block;font:400 21px/1.3 var(--title)}
+.sky.g4{background:linear-gradient(#0f2743 0,#235378 35%,#5b93b8 72%,#b5d6e4 100%)}
+.sky.g5{background:linear-gradient(#0a1330 0,#1c2b5c 40%,#49468a 75%,#8d6fa3 100%)}
+.sky.g6{background:linear-gradient(#050b1c 0,#0d1f3d 40%,#14485a 74%,#2e7f6c 100%)}
+.sky:not(.g3) .sea{display:none}
+.sky:not(.g3) .stars{height:100%;-webkit-mask:none;mask:none}
+.sky.g4 .stars{height:45%;opacity:.5}
+.low,.high{position:relative;height:150px;z-index:2}
+.low .stub{position:absolute;left:2%;right:2%;top:0;height:100px}
+.high .stub{position:absolute;left:26.5%;width:46.8%;bottom:-6px;height:110px;background:linear-gradient(90deg,#cdbb95 85.6%,#b5a27b 85.6%)}
+.cl{position:absolute;left:-6%;width:112%;height:110px;bottom:0}
+.high .cl{bottom:auto;top:0}
+.hop2{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;background:var(--night);font-size:16px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.hop2:hover{background:var(--night2)}
+.high .hop2{bottom:auto;top:44px}
 .foot{position:relative;height:150px;margin-top:-34px;z-index:0}
 .tower>.fl{z-index:1}
+.sky:not(.g3) .grown{background:rgba(12,28,47,.75)}
 .foot svg{position:absolute;left:-8%;bottom:0;width:116%;height:150px}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(12,28,47,.86) 45%)}
 .dock .btn{width:min(100%,400px)}
@@ -117,9 +138,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grown ul{margin:6px 0 0;padding-left:20px}
 .grown li{margin:4px 0}
 @media (min-width:900px){
-  .stage{display:grid;grid-template-columns:360px 1fr;grid-template-areas:"bar bar" "panel tower";column-gap:56px}
+  .stage{display:grid;grid-template-columns:360px 1fr;grid-template-areas:"bar bar" "lift lift" "panel tower";column-gap:56px}
   .bar{grid-area:bar}
-  .panel{grid-area:panel;position:sticky;top:20px;align-self:start;margin-top:44px;padding:28px 28px 32px;background:rgba(16,36,58,.92);border-radius:24px;z-index:6}
+  .lift{grid-area:lift;margin:8px 0 0;padding:8px;border-radius:0 0 16px 16px}
+  .lift button{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:18px;align-items:center}
+  .lift small{font-size:14px}
+  .panel{grid-area:panel;position:sticky;top:96px;align-self:start;margin-top:44px;padding:28px 28px 32px;background:rgba(16,36,58,.92);border-radius:24px;z-index:6}
   .panel h1{font-size:54px}
   .panel .cta{display:flex;margin-top:22px;width:100%}
   .tw{grid-area:tower}
@@ -148,6 +172,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ans.right{border-color:var(--leaf);background:#e8f5ec}
 .ans.wrong{border-color:var(--bad);background:#fbeae7}
 .ans:disabled{color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink)}
+.long .ans{width:216px}
 .unit{font-weight:700;font-size:20px}
 .blank{display:inline-flex;align-items:center;gap:8px}
 .frin{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
@@ -187,9 +212,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="app"></div>
 <noscript><p style="color:#fff;padding:20px">這一頁需要 JavaScript 才能出題。</p></noscript>
 <script src="../math3/questions.js?v=4"></script>
-<script src="floors.js?v=2"></script>
+<script src="floors.js?v=3"></script>
 <script src="twins.js?v=2"></script>
 <script src="questions-3b.js?v=1"></script>
+<script src="kit.js?v=1"></script>
+<script src="questions-4a.js?v=1"></script>
+<script src="questions-4b.js?v=1"></script>
 <script>
 "use strict";
 var app = document.getElementById("app");
@@ -197,7 +225,7 @@ var get = function(k, d){ try { var v = localStorage.getItem(k); return v == nul
 var put = function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 /* 文字裡的 {3/8} 排成直式的分數 */
-function rich(s){ return esc(s).replace(/\{([\d□]+)\/(\d+)\}/g, function(_, a, b){ return '<span class="fr" role="img" aria-label="' + b + " 分之 " + a + '"><span>' + a + "</span><span>" + b + "</span></span>"; }); }
+function rich(s){ return esc(s).replace(/\{([\d□]+)\/([\d□]+)\}/g, function(_, a, b){ return '<span class="fr" role="img" aria-label="' + b + " 分之 " + a + '"><span>' + a + "</span><span>" + b + "</span></span>"; }); }
 var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- 是誰、紀錄 ---------- */
@@ -207,20 +235,25 @@ var who = WHO[qk] ? qk : (get("ks.who", null) === "b" ? "b" : "m");
 var KEY = "ks.tower." + who;
 /* 題目的編號是「段-題號」，例如 3a-12。
    S.r[編號] = 1 第一次就答對、2 看提示後答對、0 看了解答；S.a[編號] = 最後的答案；S.t[編號] = 1 已經答錯過一次（重新整理也記得）；
-   S.fix[編號] = 1 在休息站答對了；S.pass[樓層] = 1 那一層上面的休息站過了；S.stop = 進行到一半的休息站 { n, items:[{ id, seed, r, a, t }] } */
-var S;
+   S.fix[編號] = 1 在休息站答對了；S.pass[樓層] = 1 那一層上面的休息站過了；S.stops[年級] = 進行到一半的休息站 { n, items:[{ id, seed, r, a, t }] }；S.g = 上次看的年級 */
+var S, G;                                                        // G = 現在看的年級
 function load(){
   S = get(KEY, null); if (!S || typeof S !== "object" || Array.isArray(S)) S = {};
   ["r", "a", "t", "fix", "pass"].forEach(function(k){ if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
-  if (!S.stop || !Array.isArray(S.stop.items) || !S.stop.items.length || S.stop.items.some(function(x){ return !x || !orig(x.id); })) S.stop = null;
+  if (!S.stops || typeof S.stops !== "object" || Array.isArray(S.stops)) S.stops = {};
+  if (S.stop){ S.stops[3] = S.stop; delete S.stop; }                 // 舊版只有三年級，只有一個休息站
+  Object.keys(S.stops).forEach(function(g){ var t = S.stops[g]; if (!t || !Array.isArray(t.items) || !t.items.length || t.items.some(function(x){ return !x || !orig(x.id); })) delete S.stops[g]; });
+  G = GR.indexOf(S.g) >= 0 ? S.g : who === "b" ? GR[GR.length - 1] : 3;
 }
 function save(){ put(KEY, S); }
 
 /* ---------- 樓層 ---------- */
 var SECS = window.TOWER.sections, FL = [];
 SECS.forEach(function(s){ s.floors.forEach(function(f, j){
-  FL.push({ n:FL.length + 1, sec:s, name:f.name, about:f.about, item:f.item, stop:!!f.stop, last:j === s.floors.length - 1, ids:f.q.map(function(i){ return s.id + "-" + i; }) }); }); });
-var ALL = [].concat.apply([], FL.map(function(f){ return f.ids; }));
+  FL.push({ n:FL.length + 1, g:s.g, k:FL.filter(function(x){ return x.g === s.g; }).length, sec:s, name:f.name, about:f.about, item:f.item, stop:!!f.stop, last:j === s.floors.length - 1, ids:f.q.map(function(i){ return s.id + "-" + i; }) }); }); });
+var GR = FL.reduce(function(a, f){ if (a.indexOf(f.g) < 0) a.push(f.g); return a; }, []), GN = { 3:"三年級", 4:"四年級", 5:"五年級", 6:"六年級" };
+function fls(){ return FL.filter(function(f){ return f.g === G; }); }                  // 這個年級的樓層；每個年級的第一層都直接打開
+function all(){ return [].concat.apply([], fls().map(function(f){ return f.ids; })); }
 function orig(id){ var p = String(id).split("-"), s = SECS.filter(function(x){ return x.id === p[0]; })[0]; return s && s.bank && window[s.bank] ? window[s.bank].q[+p[1]] : null; }
 function rng(s){
   var f = function(){ s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -237,17 +270,18 @@ function twin(id, seed){
 function done(id){ return S.r[id] != null; }
 function lamp(id){ return !done(id) ? "" : S.fix[id] || S.r[id] === 1 ? "on" : S.r[id] === 2 ? "half" : "dim"; }
 /* 先排同一段（sec）的，再排看了解答的 */
-function missed(sec){ var w = function(id){ return (sec && id.split("-")[0] !== sec ? 2 : 0) + (S.r[id] ? 1 : 0); }; return ALL.filter(function(id){ return done(id) && S.r[id] !== 1 && !S.fix[id]; }).sort(function(a, b){ return w(a) - w(b); }); }
+function missed(sec){ var w = function(id){ return (sec && id.split("-")[0] !== sec ? 2 : 0) + (S.r[id] ? 1 : 0); }; return all().filter(function(id){ return done(id) && S.r[id] !== 1 && !S.fix[id]; }).sort(function(a, b){ return w(a) - w(b); }); }
 function full(f){ return f.ids.every(done); }
-function lit(){ return ALL.filter(function(id){ return S.r[id] || S.fix[id]; }).length; }
+function lit(){ return all().filter(function(id){ return S.r[id] || S.fix[id]; }).length; }
 /* 現在走到哪裡 */
 function pos(){
-  for (var i = 0; i < FL.length; i++){
-    var k = FL[i].ids.findIndex(function(id){ return !done(id); });
-    if (k >= 0) return { kind:"floor", f:FL[i], k:k };
-    if (FL[i].stop && !S.pass[FL[i].n]) return { kind:"stop", f:FL[i] };
+  var L = fls();
+  for (var i = 0; i < L.length; i++){
+    var k = L[i].ids.findIndex(function(id){ return !done(id); });
+    if (k >= 0) return { kind:"floor", f:L[i], k:k };
+    if (L[i].stop && !S.pass[L[i].n]) return { kind:"stop", f:L[i] };
   }
-  return { kind:"top", f:FL[FL.length - 1] };
+  return { kind:"top", f:L[L.length - 1] };
 }
 
 /* ---------- 圖 ---------- */
@@ -276,68 +310,95 @@ var ITEMS = {
   kite:["飛得很高的風箏", '<path d="M28 3 43 16 25 33 14 13z" fill="#ffcf4a"' + st + '/><path d="M28 3 25 33 14 13z" fill="#bf4630"' + st + '/><path d="M14 13 43 16" ' + st + '/><path d="M25 33q-6 3-3 7t-8 5" fill="none"' + st + '/><path d="m19 37 7 1-5 5zM11 41l6 3-6 3z" fill="#1f6b78"' + st + "/>"],
   chest:["燈塔守護人的寶箱", '<path d="M5 22q0-14 12-14h14q12 0 12 14z" fill="#b9733f"' + st + '/><path d="M5 22h38v20H5z" fill="#a5673f"' + st + '/><path d="M13 9v33M35 9v33" stroke="#d9a53a" stroke-width="4"/><path d="M5 22h38" ' + st + '/><path d="M19 18h10v12H19z" fill="#ffcf4a"' + st + '/><circle cx="24" cy="23" r="2" fill="#1d2a3a"/><path d="M24 24v3" ' + st + "/>"]
 };
-function item(k){ return '<svg viewBox="0 0 48 48" aria-hidden="true">' + ITEMS[k][1] + "</svg>"; }
+/* 四年級以上的收藏：從窗戶看出去的東西，照順序畫出來。四年級是熱氣球，五年級是行星，六年級是星座 */
+var CC = [["#e2583e", "#fff4df", "紅色"], ["#2f8f9d", "#ffe9a6", "藍綠色"], ["#f0a92e", "#fff4df", "橘黃色"], ["#7a5bb0", "#f6cfe0", "紫色"], ["#4e9a5b", "#fff4df", "綠色"], ["#d8638c", "#ffe9a6", "粉紅色"], ["#3b6fb5", "#fff4df", "藍色"]];
+var PAT = [["條紋", '<path d="M17 4q-7 14 0 27M31 4q7 14 0 27" fill="none" stroke="B" stroke-width="5"/>'], ["圓點", '<g fill="B"><circle cx="24" cy="10" r="3"/><circle cx="15" cy="17" r="3"/><circle cx="33" cy="17" r="3"/><circle cx="24" cy="24" r="3"/></g>'], ["腰帶", '<path d="M8 14q16 6 32 0v8q-16 6-32 0z" fill="B"/>'], ["波浪", '<path d="M8 14q4-5 8 0t8 0 8 0 8 0M9 22q4-5 8 0t7 0 7 0 8 0" fill="none" stroke="B" stroke-width="3.5"/>'], ["星星", '<path d="m24 8 2.700 6 6.300.6-4.800 4.200 1.500 6.200-5.700-3.300-5.700 3.300 1.500-6.200L15 14.600l6.300-.6z" fill="B"/>'], ["愛心", '<path d="M24 26C12 18 14 9 19.500 9q3.500 0 4.500 4 1-4 4.500-4C34 9 36 18 24 26z" fill="B"/>'], ["格子", '<path d="M8 12h32M7 21h33M17 3v29M31 3v29" stroke="B" stroke-width="3"/>'], ["月亮", '<path d="M28 8a9 9 0 1 0 5 15 10 10 0 0 1-5-15z" fill="B"/>'], ["花朵", '<g fill="B"><circle cx="24" cy="11" r="4"/><circle cx="17.500" cy="16" r="4"/><circle cx="30.500" cy="16" r="4"/><circle cx="20" cy="23" r="4"/><circle cx="28" cy="23" r="4"/></g>'], ["閃電", '<path d="m27 6-11 13h7l-3 10 12-14h-7z" fill="B"/>'], ["彩虹", '<path d="M10 24a14 14 0 0 1 28 0" fill="none" stroke="B" stroke-width="3"/><path d="M15 25a9 9 0 0 1 18 0" fill="none" stroke="#ffcf4a" stroke-width="3"/>']];
+var PLA = [["有光環的", '<ellipse cx="24" cy="25" rx="22" ry="6" fill="none" stroke="B" stroke-width="3.500" transform="rotate(-18 24 25)"/>'], ["條紋", '<path d="M12 18q12 5 24 0M10 25q14 5 28 0M13 32q11 4 22 0" fill="none" stroke="B" stroke-width="3"/>'], ["有坑洞的", '<g fill="B" opacity=".75"><circle cx="19" cy="19" r="4"/><circle cx="30" cy="25" r="3"/><circle cx="20" cy="31" r="2.500"/></g>'], ["帶著小月亮的", '<circle cx="41" cy="9" r="4.500" fill="B" stroke="#1d2a3a" stroke-width="2"/><path d="M16 19q6 3 12 0" fill="none" stroke="B" stroke-width="3"/>'], ["有大風暴的", '<ellipse cx="28" cy="28" rx="6" ry="4" fill="B"/><path d="M11 19q13 4 26 0" fill="none" stroke="B" stroke-width="2.500"/>'], ["有冰帽的", '<path d="M14 15q10-9 20 0-4 4-10 3t-10-3zM17 36q7 5 14 0-7-4-14 0z" fill="B"/>'], ["有海洋的", '<path d="M12 22q6-6 11-1t3 9-9 4-5-12zM30 13q6 1 7 8-4 2-7-1z" fill="B"/>'], ["有兩個光環的", '<ellipse cx="24" cy="25" rx="22" ry="5" fill="none" stroke="B" stroke-width="2.500"/><ellipse cx="24" cy="25" rx="5" ry="22" fill="none" stroke="B" stroke-width="2.500"/>'], ["會打瞌睡的", '<path d="M16 24q2.500 3 5 0M27 24q2.500 3 5 0M22 30h4" fill="none" stroke="#1d2a3a" stroke-width="2.400" stroke-linecap="round"/><path d="M36 6h7l-7 7h7" fill="none" stroke="B" stroke-width="2.500"/>'], ["長滿花的", '<g fill="B"><circle cx="18" cy="18" r="3"/><circle cx="30" cy="20" r="3"/><circle cx="24" cy="28" r="3"/><circle cx="16" cy="30" r="2"/><circle cx="32" cy="31" r="2"/></g>'], ["閃閃發亮的", '<path d="m24 15 2.500 7.500L34 25l-7.500 2.500L24 35l-2.500-7.500L14 25l7.500-2.500z" fill="B"/>']];
+var CON = ["狐狸 9,8 16,18 24,16 32,18 39,8 37,26 24,40 11,26 9,8", "燈塔 18,42 20,18 17,18 24,7 31,18 28,18 30,42 18,42", "風箏 24,5 37,19 24,33 11,19 24,5 24,33 18,42", "帆船 8,33 40,33 34,41 14,41 8,33 24,33 24,6 38,28 24,28", "雨傘 24,6 40,22 8,22 24,6 24,38 18,42 14,38", "鑰匙 10,16 16,9 23,16 16,23 10,16 23,16 41,16 41,24 34,16 34,22", "茶壺 6,18 13,24 13,37 33,37 33,19 13,19 13,24 33,24 42,20 42,31 33,33", "皇冠 7,35 7,14 16,24 24,9 32,24 41,14 41,35 7,35", "魚 8,24 20,14 32,22 42,14 42,34 32,26 20,34 8,24", "貓咪 12,7 18,15 30,15 36,7 38,28 24,41 10,28 12,7", "飛機 24,5 27,18 42,28 27,27 25,40 23,40 21,27 6,28 21,18 24,5", "蝸牛 6,39 36,39 42,26 36,20 36,32 26,34 16,26 22,14 32,20 25,26", "鉛筆 8,40 11,29 33,7 41,15 19,37 8,40", "房子 9,41 9,22 24,7 39,22 39,41 28,41 28,29 20,29 20,41 9,41", "小鳥 6,20 14,14 22,20 40,10 34,26 22,34 12,28 14,14", "音符 14,37 18,33 18,11 38,6 38,30 34,34 30,30 38,30", "火箭 24,4 32,16 32,33 40,41 24,36 8,41 16,33 16,16 24,4"];
+/* 回傳 [名字, 圖] */
+function found(f){
+  if (f.item) return ITEMS[f.item];
+  var i = f.k, c = CC[(i * 3 + (i > 10 ? 1 : 0)) % 7], p;
+  if (f.g === 4){ p = PAT[i % 11]; return [c[2] + "的" + p[0] + "熱氣球", '<path d="M24 2c12 0 18 8 17 17-1 8-8 12-11 16H18c-3-4-10-8-11-16C6 10 12 2 24 2z" fill="' + c[0] + '"' + st + "/>" + p[1].replace(/B/g, c[1]) + '<path d="M24 2c12 0 18 8 17 17-1 8-8 12-11 16H18c-3-4-10-8-11-16C6 10 12 2 24 2z" fill="none"' + st + '/><path d="M19 35v4m10-4v4"' + st + '/><path d="M18 39h12l-1.500 7h-9z" fill="#a5673f"' + st + "/>"]; }
+  if (f.g === 5){ p = PLA[i % 11]; return [p[0] + c[2] + "行星", '<circle cx="24" cy="25" r="15" fill="' + c[0] + '"' + st + "/>" + p[1].replace(/B/g, c[1])]; }
+  p = CON[i % CON.length].split(" "); var pts = p.slice(1).map(function(a){ return a.split(","); });
+  return [p[0] + "星座", '<rect x="1" y="1" width="46" height="46" rx="10" fill="#0d1f3d" stroke="#5b7591" stroke-width="2"/><polyline points="' + p.slice(1).join(" ") + '" fill="none" stroke="#9cc4e4" stroke-width="1.500"/>' + pts.map(function(a, j){ return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + (j % 3 ? 1.9 : 2.7) + '" fill="#ffe27a"/>'; }).join("")];
+}
+function item(f){ return '<svg viewBox="0 0 48 48" aria-hidden="true">' + found(f)[1] + "</svg>"; }
+
 function win(c){ return '<i class="w ' + c + '"></i>'; }
 
 /* ---------- 燈塔畫面 ---------- */
+var WALL = { 3:["#bf4630", "#a53a26"], 4:["#1f6b78", "#18535e"], 5:["#5d4a8c", "#48386f"], 6:["#2d6e4c", "#22563b"] };   // 每個年級的牆色和暗面
+var DOME = '<path d="M150 8v22" stroke="#33465c" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="9" r="6" fill="#d9a53a"/><path d="M84 78q8-48 66-52 58 4 66 52z" fill="#bf4630" stroke="#1d2a3a" stroke-width="3"/><path d="M150 26q-24 14-26 52M150 26q24 14 26 52" fill="none" stroke="#8f3020" stroke-width="3"/>';
+var OPEN = '<path d="M60 0h180v66H60z" fill="#cdbb95"/><path d="M214 0h26v66h-26z" fill="#b5a27b"/><rect x="52" y="62" width="196" height="16" rx="4" fill="#33465c"/>';      // 不是最上面的年級：燈室上面還有塔
+var CLOUD = '<svg class="cl" viewBox="0 0 460 110" preserveAspectRatio="none" aria-hidden="true"><g fill="#dfe9f2"><ellipse cx="80" cy="74" rx="96" ry="32"/><ellipse cx="200" cy="60" rx="92" ry="40"/><ellipse cx="330" cy="70" rx="104" ry="36"/><ellipse cx="420" cy="84" rx="60" ry="24"/></g><g fill="#fff"><ellipse cx="130" cy="88" rx="110" ry="20"/><ellipse cx="320" cy="90" rx="120" ry="18"/></g></svg>';
 var LAMPROOM = '<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M150 8v22" stroke="#33465c" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="9" r="6" fill="#d9a53a"/><path d="M84 78q8-48 66-52 58 4 66 52z" fill="#bf4630" stroke="#1d2a3a" stroke-width="3"/><path d="M150 26q-24 14-26 52M150 26q24 14 26 52" fill="none" stroke="#8f3020" stroke-width="3"/><rect x="94" y="78" width="112" height="80" fill="GLASS" stroke="#1d2a3a" stroke-width="3"/>LIGHT<path d="M131 79v78M169 79v78M95 118h110" stroke="#1d2a3a" stroke-width="3" opacity=".55"/><rect x="78" y="154" width="144" height="13" rx="4" fill="#33465c"/><path d="M40 200v-34h220v34" fill="none" stroke="#33465c" stroke-width="5"/><path d="M62 168v32M84 168v32M106 168v32M128 168v32M150 168v32M172 168v32M194 168v32M216 168v32M238 168v32" stroke="#33465c" stroke-width="3.5"/><path d="M84 167h132l4 33H80z" fill="#1b3a57" opacity=".85"/></svg>';
 var CLOUDS = '<svg viewBox="0 0 400 230" style="overflow:visible" aria-hidden="true"><g fill="none" stroke="#a9c3d6" stroke-width="2.5" stroke-dasharray="7 8"><path d="M62 210 70 34h260l8 176M200 34V8"/></g><path d="M200 8h92v16l-7 9m7-9 7 9" fill="none" stroke="#a9c3d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#3d6480"><ellipse cx="70" cy="202" rx="70" ry="24"/><ellipse cx="170" cy="192" rx="74" ry="30"/><ellipse cx="275" cy="198" rx="86" ry="28"/><ellipse cx="350" cy="208" rx="56" ry="18"/></g><g fill="#527c98"><ellipse cx="120" cy="212" rx="90" ry="17"/><ellipse cx="290" cy="214" rx="90" ry="15"/></g></svg>';
 function tower(from){
-  var P = pos(), bad = missed().length, N = FL.length, tl = lit(), top = P.kind === "top";
-  if (S.stop && !(S.stop.n === 0 ? top : P.kind === "stop" && P.f.n === S.stop.n)) S.stop = null;
-  var label = P.kind === "floor" ? (P.k ? "繼續爬第 " + P.f.n + " 樓（第 " + (P.k + 1) + " 題）" : P.f.n === 1 ? "開始爬第 1 樓" : "爬第 " + P.f.n + " 樓") : P.kind === "stop" ? (S.stop ? "繼續休息站的複習" : "進休息站，把燈點亮") : bad ? (S.stop ? "繼續點燈" : "把剩下 " + bad + " 盞燈點到最亮") : "";
-  var h = '<div class="sky"><div class="stars"></div><div class="sea"><svg viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18V9q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v9z" fill="#1b4d5a"/></svg></div><div class="stage">' +
-    '<div class="bar"><a class="pill" href="../' + (qk && WHO[qk] ? "?k=" + qk : "") + '">← Kids School</a><span>' + WHO[who] + "</span></div>" +
-    '<div class="panel"><h1>數學燈塔</h1><p class="lead">' + (top ? (bad ? "你爬到塔頂了，燈塔的大燈亮了！還有幾盞小燈可以更亮。" : "你爬到塔頂，全部的燈都最亮。船都看得到你！") : P.f.sec !== SECS[0] ? P.f.sec.name + "的樓層打開了。一層一樣 10 題，答錯不會掉下去，看看提示再試一次。" : "一層 10 題，答對一題點亮一盞燈。答錯不會掉下去，看看提示再試一次。") + '</p><p class="cnt">亮了 ' + tl + " / " + ALL.length + " 盞燈</p>" +
+  var P = pos(), bad = missed().length, L0 = fls(), N = L0.length, tl = lit(), top = P.kind === "top", gi = GR.indexOf(G), last = gi === GR.length - 1, F1 = L0[0], col = WALL[G];
+  if (S.stops[G] && !(S.stops[G].n === 0 ? top : P.kind === "stop" && P.f.n === S.stops[G].n)) S.stops[G] = null;
+  var label = P.kind === "floor" ? (P.k ? "繼續爬第 " + P.f.n + " 樓（第 " + (P.k + 1) + " 題）" : P.f === F1 && G === 3 ? "開始爬第 1 樓" : "爬第 " + P.f.n + " 樓") : P.kind === "stop" ? (S.stops[G] ? "繼續休息站的複習" : "進休息站，把燈點亮") : bad ? (S.stops[G] ? "繼續點燈" : "把剩下 " + bad + " 盞燈點到最亮") : "";
+  var h = '<div class="sky g' + G + '"><div class="stars"></div><div class="sea"><svg viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18V9q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v9z" fill="#1b4d5a"/></svg></div><div class="stage">' +
+    '<div class="bar"><a class="pill" href="../' + (qk && WHO[qk] ? "?k=" + qk : "") + '">← Kids School</a><span>' + WHO[who] + "</span></div>" + lift() +
+    '<div class="panel"><h1>數學燈塔</h1><p class="lead">' + (top ? (bad ? "你把" + GN[G] + "爬完了，大燈亮了！還有幾盞小燈可以更亮。" : "你把" + GN[G] + "爬完了，全部的燈都最亮。船都看得到你！") : P.f.sec !== F1.sec ? P.f.sec.name + "的樓層打開了。一層一樣 10 題，答錯不會掉下去，看看提示再試一次。" : "一層 10 題，答對一題點亮一盞燈。答錯不會掉下去，看看提示再試一次。") + '</p><p class="cnt">亮了 ' + tl + " / " + all().length + " 盞燈<small>（" + GN[G] + "）</small></p>" +
     '<div class="key"><span>' + win("on") + "一次答對</span><span>" + win("half") + "看提示後答對</span><span>" + win("dim") + "等你來點亮</span></div>" +
     (label ? '<button class="btn cta" type="button" data-go>' + label + "</button>" : "") + '</div><div class="tw"><div class="tower">';
-  h += '<div class="foot"><svg viewBox="0 0 460 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 14 112 44 96 62 58 104 36 132 14 188 6 262 12 318 8 352 40 392 52 408 92 442 108 460 150z" fill="#3a4d63"/><path d="M62 58 104 36 132 14 150 62 96 104zM318 8 352 40 392 52 340 84z" fill="#4b6079"/><path d="M96 104 150 62 236 88 340 84 408 92 442 108 460 150H0L14 112z" fill="#26384c"/><path d="M150 62 236 88 210 150H120z" fill="#30455c"/></svg></div>';
-  FL.forEach(function(f, i){
+  if (G === 3) h += '<div class="foot"><svg viewBox="0 0 460 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 14 112 44 96 62 58 104 36 132 14 188 6 262 12 318 8 352 40 392 52 408 92 442 108 460 150z" fill="#3a4d63"/><path d="M62 58 104 36 132 14 150 62 96 104zM318 8 352 40 392 52 340 84z" fill="#4b6079"/><path d="M96 104 150 62 236 88 340 84 408 92 442 108 460 150H0L14 112z" fill="#26384c"/><path d="M150 62 236 88 210 150H120z" fill="#30455c"/></svg></div>';
+  else { var dn = GR[gi - 1]; h += '<div class="low"><i class="stub" style="background:linear-gradient(90deg,' + col[0] + " 86%," + col[1] + ' 86%)"></i>' + CLOUD + '<button class="pill hop2" type="button" data-g="' + dn + '">↓ 下面是' + GN[dn] + "</button></div>" + belt(F1.sec, true, 0); }
+  L0.forEach(function(f, i){
     var a = i / N * 10.5, b = (i + 1) / N * 10.5, red = i % 2 === 1, is = P.kind === "floor" && P.f === f, ok = full(f), lock = !ok && !is;
     var L = f.ids.map(lamp);
     h += '<button type="button" class="fl' + (red ? " red" : "") + (is ? " now" : "") + (lock ? " lock" : "") + '" data-n="' + f.n + '" style="padding-left:' + (b + 1.5) + "%;padding-right:" + (b + 1) + '%" aria-label="第 ' + f.n + " 樓，" + f.name + "，" + f.about + "，" + (lock ? "還沒打開" : ok ? "爬完了，按下去看這一樓的題目" : "做了 " + f.ids.filter(done).length + " 題，共 10 題") + '">' +
-      '<svg class="wall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + a + ",100 " + b + ",0 " + (100 - b) + ",0 " + (100 - a) + ',100" fill="' + (red ? "#bf4630" : "#f7ecd6") + '"/><polygon points="' + (100 - a - 13) + ",100 " + (100 - b - 12) + ",0 " + (100 - b) + ",0 " + (100 - a) + ',100" fill="' + (red ? "#a53a26" : "#e6d5b2") + '"/></svg>' +
-      '<span class="no' + (f.n > 9 ? " wide" : "") + '">' + f.n + "<small>樓</small></span>" + '<span class="mid">' + f.name + "<small>" + f.about + '</small><span class="wins">' + L.map(win).join("") + '</span></span><span class="slot">' + (is ? '<span class="me">' + FOX + "</span>" : ok ? item(f.item) : "") + "</span></button>";
+      '<svg class="wall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + a + ",100 " + b + ",0 " + (100 - b) + ",0 " + (100 - a) + ',100" fill="' + (red ? col[0] : "#f7ecd6") + '"/><polygon points="' + (100 - a - 13) + ",100 " + (100 - b - 12) + ",0 " + (100 - b) + ",0 " + (100 - a) + ',100" fill="' + (red ? col[1] : "#e6d5b2") + '"/></svg>' +
+      '<span class="no' + (f.n > 9 ? " wide" : "") + '">' + f.n + "<small>樓</small></span>" + '<span class="mid">' + f.name + "<small>" + f.about + '</small><span class="wins">' + L.map(win).join("") + '</span></span><span class="slot">' + (is ? '<span class="me">' + FOX + "</span>" : ok ? item(f) : "") + "</span></button>";
     if (f.stop){
       var here = P.kind === "stop" && P.f === f, ps = S.pass[f.n], wd = 100 - 2 * b + 3;
-      h += '<button type="button" class="dk' + (here ? " now" : ps ? "" : " lock") + '" data-s="' + f.n + '" style="width:' + wd + '%"><i class="core"></i><span class="t">休息站<small>' + (here ? "有 " + (S.stop ? S.stop.items.filter(function(x){ return x.r == null; }).length : Math.min(6, bad)) + " 盞燈等你" : ps ? "通過了" : "複習沒有一次答對的題目") + '</small></span><span class="slot">' + (here ? '<span class="me">' + FOX + "</span>" : "") + "</span></button>";
+      h += '<button type="button" class="dk' + (here ? " now" : ps ? "" : " lock") + '" data-s="' + f.n + '" style="width:' + wd + '%"><i class="core"></i><span class="t">休息站<small>' + (here ? "有 " + (S.stops[G] ? S.stops[G].items.filter(function(x){ return x.r == null; }).length : Math.min(6, bad)) + " 盞燈等你" : ps ? "通過了" : "複習沒有一次答對的題目") + '</small></span><span class="slot">' + (here ? '<span class="me">' + FOX + "</span>" : "") + "</span></button>";
     }
-    var up = FL[i + 1]; if (up && up.sec !== f.sec){ var lit3 = P.f.n > f.n; h += '<div class="belt' + (lit3 ? " on" : "") + '" style="width:' + (100 - 2 * b - 4) + '%"><p>' + up.sec.name + "<small>" + (lit3 ? "從這裡開始" : "爬到這裡就會打開") + "</small></p></div>"; }
+    var up = L0[i + 1]; if (up && up.sec !== f.sec) h += belt(up.sec, P.f.n > f.n, b);
   });
-  h += '<div class="head" style="width:78%;margin-top:18px">' + (top ? '<div class="beam"></div>' : "") + LAMPROOM.replace("GLASS", top ? "#fff0b8" : "#2a4c68").replace("LIGHT", top ? '<circle cx="150" cy="116" r="30" fill="#ffcf4a"/><circle cx="150" cy="116" r="17" fill="#fffbe6"/>' : '<circle cx="150" cy="120" r="15" fill="#48697f"/>') + (top ? '<span class="me">' + FOX + "</span>" : "") + "</div>";
+  h += '<div class="head" style="width:78%;margin-top:18px">' + (top ? '<div class="beam"></div>' : "") + (last ? LAMPROOM : LAMPROOM.replace(DOME, OPEN)).replace("GLASS", top ? "#fff0b8" : "#2a4c68").replace("LIGHT", top ? '<circle cx="150" cy="116" r="30" fill="#ffcf4a"/><circle cx="150" cy="116" r="17" fill="#fffbe6"/>' : '<circle cx="150" cy="120" r="15" fill="#48697f"/>') + (top ? '<span class="me">' + FOX + "</span>" : "") + "</div>";
+  if (!last) h += '<div class="high"><i class="stub"></i>' + CLOUD + '<button class="pill hop2" type="button" data-g="' + GR[gi + 1] + '">↑ 上面是' + GN[GR[gi + 1]] + "</button></div>";
   SECS.filter(function(s){ return !s.floors.length; }).forEach(function(s){ h += '<div class="soon">' + CLOUDS + "<p><b>" + s.name + "</b>" + s.soon + "</p></div>"; });
   h += "</div>" + grown() + '<div class="pad"></div></div></div>' + (label ? '<div class="dock"><button class="btn" type="button" data-go>' + label + "</button></div>" : "") + "</div>";
   app.innerHTML = h;
 
+  app.querySelectorAll("[data-g]").forEach(function(b){ b.onclick = function(){ G = S.g = +b.dataset.g; save(); tower(); }; });
   app.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = go; });
   app.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ var f = FL[+b.dataset.n - 1];
     if (full(f)) floorDone(f); else if (P.kind === "floor" && P.f === f) playFloor(f); else toast(P.kind === "stop" ? "先到休息站點燈，再往上爬。" : "先爬完第 " + P.f.n + " 樓，再往上爬。"); }; });
   app.querySelectorAll("[data-s]").forEach(function(b){ b.onclick = function(){ var n = +b.dataset.s;
     if (P.kind === "stop" && P.f.n === n) go(); else toast(S.pass[n] ? "這個休息站通過了。" : "爬到這裡，休息站就會打開。"); }; });
   var w = app.querySelector("#wipe"), sure = false;
-  if (w) w.onclick = function(){ if (!sure){ sure = true; w.textContent = "確定要清除嗎？再按一次"; return; } S = { r:{}, a:{}, t:{}, fix:{}, pass:{}, stop:null }; save(); tower(); };
+  if (w) w.onclick = function(){ if (!sure){ sure = true; w.textContent = "確定要清除嗎？再按一次"; return; } var out = {}; FL.forEach(function(f){ if (f.g === G){ out[f.n] = 1; f.ids.forEach(function(id){ ["r", "a", "t", "fix"].forEach(function(k){ delete S[k][id]; }); }); } });
+    Object.keys(out).forEach(function(n){ delete S.pass[n]; }); delete S.stops[G]; save(); tower(); };
 
   /* 捲到狐狸的位置；剛爬完一段就從原本的地方爬上去 */
   var me = app.querySelector(".me"), mid = function(e){ var r = e.getBoundingClientRect(); return r.top + r.height / 2 + window.scrollY - window.innerHeight * .55; };
-  var old = from && app.querySelector(from), fresh = !Object.keys(S.r).length;
+  var old = from && app.querySelector(from), fresh = !L0.some(function(f){ return f.ids.some(done); });
   if (old && !CALM && me.animate){
     var o = old.getBoundingClientRect(), m = me.getBoundingClientRect();
     window.scrollTo(0, mid(old)); window.scrollTo({ top:mid(me), behavior:"smooth" });
     me.animate([{ transform:"translate(" + (o.right - 60 - m.left) + "px," + (o.bottom - 80 - m.top) + "px)" }, { transform:"none" }], { duration:1100, easing:"cubic-bezier(.45,0,.3,1)" });
-  } else window.scrollTo(0, fresh && window.innerWidth < 900 ? 0 : mid(me));
+  } else window.scrollTo(0, fresh && G === 3 && window.innerWidth < 900 ? 0 : mid(me));
 }
+/* 電梯：直接到自己的年級 */
+function lift(){ return '<nav class="lift" aria-label="選年級">' + GR.map(function(g){ var L = FL.filter(function(f){ return f.g === g; }); return '<button type="button" data-g="' + g + '"' + (g === G ? ' aria-current="true"' : "") + "><b>" + GN[g] + "</b><small>" + L[0].n + "–" + L[L.length - 1].n + " 樓</small></button>"; }).join("") + "</nav>"; }
+function belt(sec, on, b){ return '<div class="belt' + (on ? " on" : "") + '" style="width:' + (96 - 2 * b) + '%"><p>' + sec.name + "<small>" + (on ? "從這裡開始" : "爬到這裡就會打開") + "</small></p></div>"; }
 function go(){ var P = pos(); if (P.kind === "floor") playFloor(P.f); else playStop(P.kind === "stop" ? P.f.n : 0); }
 var tt; function toast(s){ var t = document.querySelector(".toast"); if (!t){ t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = s; clearTimeout(tt); tt = setTimeout(function(){ t.remove(); }, 2600); }
 function grown(){
   return '<div class="grown"><details><summary>給爸爸媽媽的說明</summary><ul>' +
-    "<li>一共 " + FL.length + " 層。三上是第 1 到 7 樓，70 題，和「三上數學期末總複習」是同一份題目，換了順序：第 1、2 樓基本題，第 3、4 樓多想一步，第 5 樓綜合，第 6、7 樓是難題，比一般學校考試難，卡住很正常。</li>" +
-    "<li>三下是第 8 到 17 樓，100 題新題目，三上爬完才會開。第 8 到 15 樓照翰林版三下的單元順序，一層一到兩個單元；第 16 樓綜合，第 17 樓難題。單元順序是照學校公開的 114 學年度課程計畫，如果學校的課本不一樣，順序可能會不同。</li>" +
+    "<li>一共 " + FL.length + " 層，一層 10 題。最上面的按鈕可以選年級，每個年級的第一層都直接開放，同一個年級裡面要一層一層往上爬。</li>" +
+    "<li>三上是第 1 到 7 樓，和「三上數學期末總複習」是同一份題目，換了順序：第 1、2 樓基本題，第 3、4 樓多想一步，第 5 樓綜合，第 6、7 樓是難題，比一般學校考試難，卡住很正常。</li>" +
+    "<li>三下開始照翰林版的單元順序，一層大約一個單元，每個學期最後一層是綜合挑戰。單元順序是照學校公開的 114 學年度課程計畫，沒有對過課本；如果學校用別的版本或換了課本，順序可能會不同。</li>" +
     "<li>三上考前想直接挑單元練，用<a href=\"../math3/" + (qk && WHO[qk] ? "?k=" + qk : "") + '" style="color:#ffcf4a">三上數學期末總複習</a>比較快。兩邊的紀錄分開。</li>' +
     "<li>每題有兩次機會：第一次答錯給提示，第二次答錯看解析，然後繼續往上。不計時，不會掉樓，也不會卡在同一題。</li>" +
-    "<li>休息站在第 " + FL.filter(function(f){ return f.stop; }).map(function(f){ return f.n; }).join("、") + " 樓上面，一次最多 6 題，出的是之前沒有一次答對的題型，大部分會換數字。全部一次答對就直接通過。</li>" +
+    "<li>每一兩層上面有一個休息站，一次最多 6 題，出的是之前沒有一次答對的題型，大部分會換數字。全部一次答對就直接通過。</li>" +
     "<li>題目是 Claude 為 Kids School 出的，不是課本或考卷的題目，難度沒有經過學生試做校準。和翰林出版社沒有關係。</li>" +
     "<li>進度只存在這台裝置的瀏覽器，不會上傳。</li></ul>" +
-    (Object.keys(S.r).length || Object.keys(S.t).length ? '<p style="margin:14px 0 8px"><button class="btn alt" type="button" id="wipe" style="color:#1d2a3a">清除紀錄，從第 1 樓重新開始</button></p>' : "") + "</details></div>";
+    (Object.keys(S.r).length || Object.keys(S.t).length ? '<p style="margin:14px 0 8px"><button class="btn alt" type="button" id="wipe" style="color:#1d2a3a">清除這個年級的紀錄，重新開始</button></p>' : "") + "</details></div>";
 }
 
 /* 樓梯：一題一階，做完一題點亮一盞 */
@@ -359,15 +420,18 @@ function stairs(L, k, pop, hop){
 /* 每一格都填數字，三下有小數；全形數字、逗號、空白和多打的單位都沒關係 */
 function parse(s){
   s = String(s == null ? "" : s); if (s.normalize) s = s.normalize("NFKC");
-  s = s.replace(/[,\s]/g, "").replace(/[。·・]/g, ".").replace(/(平方公分|公斤|公克|公分|公尺|公升|毫升|小時|分鐘|時|分|秒|顆|盤|張|盒|元|艘|人|根|塊|個|條|枝|片|段|台|杯|袋|排|天|隻)$/, "");
-  return /^\d{1,6}(\.\d{1,3})?$/.test(s) ? parseFloat(s) : /^\.\d{1,3}$/.test(s) ? parseFloat("0" + s) : null;
+  s = s.replace(/[,\s]/g, "").replace(/[。·・]/g, ".").replace(/^([\d.]+)(平方公分|平方公尺|平方公里|立方公分|立方公尺|公斤|公克|公分|公尺|公里|公升|毫升|公噸|公頃|公畝|小時|分鐘|秒鐘|時|分|秒|日|天|度|°|倍|種|歲|顆|盤|張|盒|元|艘|人|根|塊|個|條|枝|支|片|段|台|輛|杯|袋|包|箱|本|排|隻|面|層|次|棵|題|瓶|%)$/, "$1");
+  return /^\d{1,13}(\.\d{1,4})?$/.test(s) ? parseFloat(s) : /^\.\d{1,4}$/.test(s) ? parseFloat("0" + s) : null;
 }
 function right(q, v){                                         // 分數只要一樣大就算對
-  if (q.t === "fr"){ var ok = v[1] > 0 && v[0] % 1 === 0 && v[1] % 1 === 0 && v[0] * q.a[1] === v[1] * q.a[0]; return [ok, ok]; }
+  var int = v.every(function(x){ return x != null && x % 1 === 0; }), A = q.a, ok;
+  if (q.t === "fr"){ ok = int && v[1] > 0 && v[0] * A[1] === v[1] * A[0] && (!q.simp || v[1] === A[1]); return [ok, ok]; }      // simp：要最簡分數
+  if (q.t === "mx"){ ok = int && v[2] > 0 && v[1] < v[2] && (v[0] * v[2] + v[1]) * A[2] === (A[0] * A[2] + A[1]) * v[2]; return [int && v[0] === A[0], ok, ok]; }
   return q.b.map(function(b, j){ return Math.abs(v[j] - b.a) < 1e-9; });
 }
 function answer(q){
   if (q.t === "mc") return "「" + rich(q.o[q.a]) + "」";
+  if (q.t === "mx") return rich(q.a[0] + "{" + q.a[1] + "/" + q.a[2] + "} " + q.u);
   if (q.t === "fr") return rich("{" + q.a[0] + "/" + q.a[1] + "} " + q.u);
   return rich(q.b.map(function(b){ return (b.pre ? b.pre + " " : "") + b.a + (b.u ? " " + b.u : ""); }).join(q.b[1] && !q.b[1].pre ? " " : "，"));
 }
@@ -379,10 +443,10 @@ function ask(o){
     '<div class="q">' + rich(q.q) + "</div>" + (q.fig ? '<div class="fig">' + q.fig + "</div>" : "");
   if (mc) h += '<div class="opts">' + q.o.map(function(x, j){ return '<button type="button" data-o="' + j + '">' + rich(x) + "</button>"; }).join("") + "</div>";
   else {
-    var box = function(lab){ return '<input class="ans" type="text" inputmode="' + (q.dec ? "decimal" : "numeric") + '" autocomplete="off" enterkeyhint="done" maxlength="10" aria-label="' + lab + '">'; };
-    h += '<div class="ansrow"><span class="unit">答：</span>' + (q.t === "fr"
-      ? '<span class="frin">' + box("分子，上面的數") + "<i></i>" + box("分母，下面的數") + '</span><span class="unit">' + q.u + "</span>"
-      : q.b.map(function(b){ return '<span class="blank">' + (b.pre ? '<span class="unit">' + b.pre + "</span>" : "") + box((b.pre || "") + (b.u ? "幾" + b.u : "答案")) + (b.u ? '<span class="unit">' + b.u + "</span>" : "") + "</span>"; }).join("")) + "</div>";
+    var box = function(lab){ return '<input class="ans" type="text" inputmode="' + (q.dec ? "decimal" : "numeric") + '" autocomplete="off" enterkeyhint="done" maxlength="16" aria-label="' + lab + '">'; };
+    h += '<div class="ansrow"><span class="unit">答：</span>' + (q.t === "fr" || q.t === "mx"
+      ? (q.t === "mx" ? box("整數，左邊的數") : "") + '<span class="frin">' + box("分子，上面的數") + "<i></i>" + box("分母，下面的數") + '</span><span class="unit">' + q.u + "</span>"
+      : q.b.map(function(b){ return '<span class="blank' + (b.a >= 1e6 ? " long" : "") + '">' + (b.pre ? '<span class="unit">' + b.pre + "</span>" : "") + box((b.pre || "") + (b.u ? "幾" + b.u : "答案")) + (b.u ? '<span class="unit">' + b.u + "</span>" : "") + "</span>"; }).join("")) + "</div>";
   }
   h += '<div id="msg" aria-live="polite"></div><div class="next"><button class="btn alt" type="button" id="give" hidden>看解答</button><button class="btn go" type="button" id="chk" disabled>對答案</button><button class="btn" type="button" id="nx" hidden>' + o.next + "</button></div></div></div></div>";
   app.innerHTML = h;
@@ -438,7 +502,7 @@ function floorDone(f, fresh){
   window.scrollTo(0, 0);
   var one = f.ids.filter(function(id){ return S.r[id] === 1; }).length, P = pos(), more = f.ids.filter(function(id){ return lamp(id) !== "on"; }).length;
   app.innerHTML = '<div class="room"><div class="in"><div class="bar"><button class="pill" type="button" id="hm">← 回燈塔</button><span>第 ' + f.n + " 樓　" + f.name + '</span></div><div class="stairs">' + stairs(f.ids.map(lamp), f.ids.length - 1) + '</div><div class="card"><h2>' + (fresh ? "第 " + f.n + " 樓爬完了！" : "第 " + f.n + " 樓") + "</h2>" +
-    '<div class="got">' + item(f.item) + "<div><b>" + (fresh ? "你在窗邊找到了" : "這一樓的收藏：") + ITEMS[f.item][0] + (fresh ? "！" : "") + "</b><p>一次就答對 " + one + " 題。" + (more ? (fresh ? "還不夠亮的 " + more + " 盞，休息站會再練。" : "還有 " + more + " 盞可以更亮。") : "整層都是最亮的！") + "</p></div></div>" +
+    '<div class="got">' + item(f) + "<div><b>" + (fresh ? (f.g > 3 ? "你在窗邊看到了" : "你在窗邊找到了") : "這一樓的收藏：") + found(f)[0] + (fresh ? "！" : "") + "</b><p>一次就答對 " + one + " 題。" + (more ? (fresh ? "還不夠亮的 " + more + " 盞，休息站會再練。" : "還有 " + more + " 盞可以更亮。") : "整層都是最亮的！") + "</p></div></div>" +
     '<p style="font-size:16px">按燈可以看題目和解析：</p><ul class="nums">' + f.ids.map(function(id, i){ return '<li><button type="button" data-i="' + i + '" aria-label="看第 ' + (i + 1) + ' 題">' + win(lamp(id)) + (i + 1) + "</button></li>"; }).join("") + "</ul>" +
     (fresh && P.kind !== "top" ? '<p style="font-size:16px">今天到這裡也可以，燈會一直亮著。</p>' : "") + '<div class="next"><button class="btn" type="button" id="up">' + (fresh ? (P.kind === "top" ? "上塔頂點大燈" : "往上爬") : "回燈塔") + "</button></div></div></div></div>";
   var out = function(){ tower(fresh ? '[data-n="' + f.n + '"]' : null); };
@@ -449,20 +513,20 @@ function floorDone(f, fresh){
 
 /* ---------- 休息站：之前沒有一次答對的題型，換數字再出，一次最多 6 題 ---------- */
 function playStop(n, hop){
-  if (!S.stop){
+  if (!S.stops[G]){
     var L = missed(n && FL[n - 1].sec.id).slice(0, 6); if (!L.length){ if (n) S.pass[n] = 1; save(); tower(); return; }
-    S.stop = { n:n, items:L.map(function(id){ return { id:id, seed:Math.floor(Math.random() * 1e9) }; }) }; save();
+    S.stops[G] = { n:n, items:L.map(function(id){ return { id:id, seed:Math.floor(Math.random() * 1e9) }; }) }; save();
   }
-  var A = S.stop.items, k = A.findIndex(function(x){ return x.r == null; }); if (k < 0){ stopDone(); return; }
+  var A = S.stops[G].items, k = A.findIndex(function(x){ return x.r == null; }); if (k < 0){ stopDone(); return; }
   var x = A[k], last = k === A.length - 1;
-  ask({ q:twin(x.id, x.seed), title:S.stop.n ? "休息站" : "塔頂點燈", tag:"之前沒有一次答對的題型，第 " + (k + 1) + " 題，共 " + A.length + " 題", k:k, hop:hop, tried:x.t,
+  ask({ q:twin(x.id, x.seed), title:S.stops[G].n ? "休息站" : "塔頂點燈", tag:"之前沒有一次答對的題型，第 " + (k + 1) + " 題，共 " + A.length + " 題", k:k, hop:hop, tried:x.t,
     lamps:function(){ return A.map(function(y){ return y.r == null ? "" : y.r ? "on" : "dim"; }); },
     next:last ? "看結果" : "下一盞", back:function(){ tower(); }, onTry:function(){ x.t = 1; save(); },
     onSettle:function(r, a){ x.r = r; x.a = a; if (r) S.fix[x.id] = 1; save(); }, go:function(){ if (last) stopDone(); else playStop(n, true); } });
 }
 function stopDone(){
   window.scrollTo(0, 0);
-  var T = S.stop, ok = T.items.filter(function(x){ return x.r; }).length, left; if (T.n) S.pass[T.n] = 1; S.stop = null; save(); left = missed().length;
+  var T = S.stops[G], ok = T.items.filter(function(x){ return x.r; }).length, left; if (T.n) S.pass[T.n] = 1; S.stops[G] = null; save(); left = missed().length;
   var top = pos().kind === "top";
   app.innerHTML = '<div class="room"><div class="in"><div class="bar"><span></span><span>' + (T.n ? "休息站" : "塔頂點燈") + '</span></div><div class="stairs">' + stairs(T.items.map(function(x){ return x.r ? "on" : "dim"; }), T.items.length - 1) + '</div><div class="card"><h2>' + (ok === T.items.length ? "全部點亮了！" : ok ? "點亮了 " + ok + " 盞！" : "休息一下，再往上爬。") + "</h2><p>" +
     (left ? "還有 " + left + " 盞可以更亮，" + (top ? "想再點就再來一輪。" : "後面的休息站會再練，現在可以往上了。") : "到現在為止的燈都是最亮的。") + '</p><div class="next"><button class="btn" type="button" id="up">' + (T.n && top ? "上塔頂點大燈" : T.n ? "往上爬" : "回燈塔") + "</button></div></div></div></div>";
