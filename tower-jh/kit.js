@@ -164,7 +164,8 @@ K.plane = function(x0, x1, y0, y1, c, P, L, alt, num){
     if (b){ [x0, x1].forEach(function(x){ var y = (k - a * x) / b; if (y >= y0 - 1e-9 && y <= y1 + 1e-9) q.push([x, y]); }); }
     if (a){ [y0, y1].forEach(function(y){ var x = (k - b * y) / a; if (x >= x0 - 1e-9 && x <= x1 + 1e-9) q.push([x, y]); }); }
     q.sort(function(m, n){ return m[0] - n[0] || m[1] - n[1]; }); var s = q[0], e = q[q.length - 1]; h += K.ln(X(s[0]), Y(s[1]), X(e[0]), Y(e[1]), l[3] || RED, 3); if (l[4]){ var g = l[5] === "s" ? s : e; h += K.t(X(g[0]) + (l[6] || 14), Y(g[1]) + (l[7] || 12), l[4], 16, l[3] || RED); } });
-  (P || []).forEach(function(p){ var d = { u:[0, -16], d:[0, 17], l:[-14, -10], r:[14, -10] }[p[3] || "r"]; h += K.ci(X(p[0]), Y(p[1]), 5, RED, "#fff", 1.5) + (p[2] ? K.t(X(p[0]) + d[0], Y(p[1]) + d[1], p[2], 17, RED) : ""); });
+  (P || []).forEach(function(p){ var d = { u:[0, -16], d:[0, 17], l:[-14, -10], r:[14, -10] }[p[3] || "r"]; if (p[1] === 0 && p[3] === "d") d = [0, 31];       // x 軸上的點，名字寫在刻度數字下面
+    h += K.ci(X(p[0]), Y(p[1]), 5, RED, "#fff", 1.5) + (p[2] ? K.t(X(p[0]) + d[0], Y(p[1]) + d[1], p[2], 17, RED) : ""); });
   return K.svg(W, H, alt || "直角坐標平面", h);
 };
 /* 表格：第一列是標題；side = 第一欄也是標題 */
@@ -178,6 +179,13 @@ K.chart = function(kind, title, L, V, step, n, yu, xu){
   else V.forEach(function(v, j){ h += kind === "hist" ? K.re(x0 + off + gw * j, py(v), gw, y0 + H - py(v), SUN) : K.re(x0 + gw * (j + .5) - 15, py(v), 30, y0 + H - py(v), SUN); });
   L.forEach(function(t, j){ h += K.t(kind === "hist" ? x0 + off + gw * j : x0 + gw * (j + .5), y0 + H + 18, t, 14); });
   return K.svg(x0 + W + (xu ? 24 + String(xu).length * 14 : 16), y0 + H + 34, title, h);
+};
+/* 小方塊堆：M[前後][左右] = 疊幾個，第 0 排在最後面 */
+K.cubes = function(M, c){
+  c = c || 32; var dx = c * .5, dy = c * .38, R = M.length, C = M[0].length, H = Math.max.apply(null, [].concat.apply([], M)), x0 = 10 + R * dx, y0 = 10 + H * c + dy, s = "", i, j, k;
+  for (i = 0; i < R; i++) for (j = 0; j < C; j++) for (k = 0; k < M[i][j]; k++){ var x = x0 - (i + 1) * dx + j * c, y = y0 + (i + 1) * dy - k * c;          // 前面那一面的左下角
+    s += K.path("M" + x + " " + n1(y) + "h" + c + "v-" + c + "h-" + c + "z", "#ffd24d", INK, 1.8) + K.path("M" + x + " " + n1(y - c) + "l" + dx + " -" + dy + "h" + c + "l-" + dx + " " + dy + "z", "#ffe9a6", INK, 1.8) + K.path("M" + (x + c) + " " + n1(y) + "l" + dx + " -" + dy + "v-" + c + "l-" + dx + " " + dy + "z", "#dba92f", INK, 1.8); }
+  return K.svg(x0 + C * c + 40, n1(y0 + R * dy + 30), "用一樣大的正方體積木堆成的形體", s + K.t(x0 - R * dx + C * c / 2, y0 + R * dy + 18, "正前方 ↑", 14, BLUE));
 };
 root.KIT = K;
 })(typeof window === "undefined" ? globalThis : window);
