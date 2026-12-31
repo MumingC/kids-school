@@ -26,7 +26,7 @@ K.MO = function(o, a){ return { t:"mc", o:o.map(String), a:a }; };
 K.bank = function(id, name){
   var Q = [], T = {};
   function make(f, a){
-    var x = f.apply(null, a || []), q = Object.assign({ q:x[0], h:x[2], s:x[3] }, x[1]);
+    var x = f.apply(null, a || []), q = Object.assign({ q:x[0], h:x[2], s:x[3], t:undefined, b:undefined, o:undefined, simp:undefined, dec:undefined, fig:undefined }, x[1]);   // 換過數字以後答案的種類可能不同，原題的要蓋掉
     if (x[4]) q.fig = x[4];
     if (q.b && q.b.some(function(b){ return b.a % 1; })) q.dec = true;
     if (q.mix){ var h = hash(q.q + q.o.join()), right = q.o[0], o = q.o.map(function(t, i){ return [hash(t + h + i), t]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(p){ return p[1]; }); q.o = o; q.a = o.indexOf(right); delete q.mix; }
