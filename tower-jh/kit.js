@@ -157,7 +157,7 @@ K.line = function(a, b, s, lab, P, R){
 /* 直角坐標：範圍 x0..x1、y0..y1，一格 c 像素；P = [[x, y, 名字, 字往哪邊]…]，L = [[a, b, c 的 ax+by=c, 顏色, 名字]…] */
 /* 折線：點是 [x, y]，畫在 w × h 的框裡；xt、yt 是要寫的刻度 */
 K.graph = function(o){ var x0 = 58, y0 = 42, w = 300, h = 180, X = v => x0 + (v - o.x[0]) / (o.x[1] - o.x[0]) * w, Y = v => y0 + h - (v - o.y[0]) / (o.y[1] - o.y[0]) * h, s = "", i;
-  (o.yt || []).forEach(v => { s += K.ln(x0, Y(v), x0 + w, Y(v), "#dfe6ee", 1) + K.t(x0 - 8, Y(v), v, 13, INK, "end"); }); (o.xt || []).forEach(v => { s += K.ln(X(v), y0 + h, X(v), y0 + h + 5, INK, 2) + K.t(X(v), y0 + h + 17, v, 13); });
+  (o.yt || []).forEach(v => { s += K.ln(x0, Y(v), x0 + w, Y(v), "#dfe6ee", 1) + K.t(x0 - 8, Y(v), String(v).replace("-", "−"), 13, INK, "end"); }); (o.xt || []).forEach(v => { s += K.ln(X(v), y0 + h, X(v), y0 + h + 5, INK, 2) + K.t(X(v), y0 + h + 17, v, 13); });
   s += K.ar(x0, y0 + h, x0 + w + 16, y0 + h, INK, 2.2) + K.ar(x0, y0 + h, x0, y0 - 14, INK, 2.2) + K.t(x0 - 6, 16, o.yl, 14, INK, "start") + K.t(x0 + w + 10, y0 + h + (o.xt ? 38 : 20), o.xl, 14, INK, "end");
   o.L.forEach(l => { var p = l.p.map(q => [X(q[0]), Y(q[1])]), n = p.length, k, d = "M" + p[0].map(v => v.toFixed(1)).join(" "), g = [], m = [];
     for (k = 0; k < n - 1; k++) g[k] = (p[k + 1][1] - p[k][1]) / ((p[k + 1][0] - p[k][0]) || 1);
