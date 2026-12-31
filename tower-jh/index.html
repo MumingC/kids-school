@@ -207,10 +207,12 @@ sup,sub{font-size:.68em;line-height:0}
 <body>
 <div id="app"></div>
 <noscript><p style="color:#fff;padding:20px">這一頁需要 JavaScript 才能出題。</p></noscript>
-<script src="kit.js?v=1"></script>
-<script src="floors.js?v=1"></script>
+<script src="kit.js?v=2"></script>
+<script src="floors.js?v=2"></script>
 <script src="math-7a.js?v=1"></script>
 <script src="math-7b.js?v=1"></script>
+<script src="bio-7a.js?v=1"></script>
+<script src="bio-7b.js?v=1"></script>
 <script>
 "use strict";
 var app = document.getElementById("app");
@@ -348,7 +350,7 @@ function grown(){
     "<li>每題有兩次機會：第一次答錯給提示，第二次答錯看解析，然後繼續往上。不計時，不會掉樓，也不會卡在同一題。</li>" +
     "<li>答案可以打負數、小數、分數（3/4）和帶分數（1 1/2），同樣大小的寫法都算對；只差約分或化簡時會提醒，不算錯。</li>" +
     "<li>每一兩層上面有一個休息站，一次最多 6 題，出的是之前沒有一次答對的題型。計算題會換數字，觀念題會重排選項。</li>" +
-    "<li>題目是 Claude 為 Kids School 出的，不是課本或考卷的題目，難度沒有經過學生試做校準。和翰林出版社沒有關係。</li>" +
+    "<li>題目是 Claude 為 Kids School 出的，不是課本或考卷的題目，難度沒有經過學生試做校準。答案都用另外的方法再核對過一次，但沒有請老師看過。和翰林出版社沒有關係。</li>" +
     "<li>進度只存在這台裝置的瀏覽器，不會上傳，和小學的數學燈塔分開。</li></ul>" +
     (all().some(function(id){ return done(id) || S.t[id]; }) ? '<p style="margin:14px 0 8px"><button class="btn alt" type="button" id="wipe" style="color:#1d2a3a">清除這一科的紀錄，重新開始</button></p>' : "") + "</details></div>";
 }
