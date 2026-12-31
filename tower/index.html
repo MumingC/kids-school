@@ -212,12 +212,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="app"></div>
 <noscript><p style="color:#fff;padding:20px">這一頁需要 JavaScript 才能出題。</p></noscript>
 <script src="../math3/questions.js?v=4"></script>
-<script src="floors.js?v=3"></script>
+<script src="floors.js?v=4"></script>
 <script src="twins.js?v=2"></script>
 <script src="questions-3b.js?v=1"></script>
-<script src="kit.js?v=1"></script>
-<script src="questions-4a.js?v=1"></script>
-<script src="questions-4b.js?v=1"></script>
+<script src="kit.js?v=2"></script>
+<script src="questions-4a.js?v=2"></script>
+<script src="questions-4b.js?v=2"></script>
+<script src="questions-5a.js?v=2"></script>
 <script>
 "use strict";
 var app = document.getElementById("app");
@@ -417,10 +418,10 @@ function stairs(L, k, pop, hop){
 }
 
 /* ---------- 出題、對答案 ---------- */
-/* 每一格都填數字，三下有小數；全形數字、逗號、空白和多打的單位都沒關係 */
+/* 每一格都填數字，三下有小數；全形數字、逗號、空白和多打的單位都沒關係（寫「3 萬」這種國字的數不收） */
 function parse(s){
   s = String(s == null ? "" : s); if (s.normalize) s = s.normalize("NFKC");
-  s = s.replace(/[,\s]/g, "").replace(/[。·・]/g, ".").replace(/^([\d.]+)(平方公分|平方公尺|平方公里|立方公分|立方公尺|公斤|公克|公分|公尺|公里|公升|毫升|公噸|公頃|公畝|小時|分鐘|秒鐘|時|分|秒|日|天|度|°|倍|種|歲|顆|盤|張|盒|元|艘|人|根|塊|個|條|枝|支|片|段|台|輛|杯|袋|包|箱|本|排|隻|面|層|次|棵|題|瓶|%)$/, "$1");
+  s = s.replace(/[,\s]/g, "").replace(/[。·・]/g, ".").replace(/^([\d.]+)(?:(?![十百千萬億兆點])[\u4e00-\u9fff°%])+$/, "$1");
   return /^\d{1,13}(\.\d{1,4})?$/.test(s) ? parseFloat(s) : /^\.\d{1,4}$/.test(s) ? parseFloat("0" + s) : null;
 }
 function right(q, v){                                         // 分數只要一樣大就算對
