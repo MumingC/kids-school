@@ -83,8 +83,8 @@ K.sides = function(p, L, d, c, size){
 K.protractor = function(a, b){
   var x = 200, y = 200, r = 165, s = K.path("M" + (x - r) + " " + y + "A" + r + " " + r + " 0 0 1 " + (x + r) + " " + y + "Z", "#eaf5f7", "#5b7591", 2), i, p, q;
   for (i = 0; i <= 180; i += 5){ p = K.dir(x, y, i, r); q = K.dir(x, y, i, r - (i % 10 ? 7 : 13)); s += K.ln(p[0], p[1], q[0], q[1], "#5b7591", i % 10 ? 1 : 1.8); if (i % 10 === 0){ p = K.dir(x, y, i, r - 24); s += D.text(p[0], p[1] - (i % 180 ? 0 : 7), i, 12.5, INK); p = K.dir(x, y, i, r - 45); if (i % 30 === 0) s += D.text(p[0], p[1] - (i % 180 ? 0 : 7), 180 - i, 11.5, "#6b7c91"); } }
-  p = K.dir(x, y, a, 188); q = K.dir(x, y, b, 188);
-  return K.svg(400, 222, "量角器，角的一邊對準內圈的 " + a + " 度，另一邊對準內圈的 " + b + " 度", s + K.ln(x, y, p[0], p[1], RED, 3.5) + K.ln(x, y, q[0], q[1], RED, 3.5) + K.ci(x, y, 5, INK) + (a ? "" : K.arc(x, y, 34, a, b)));
+  function side(d){ var u = K.dir(x, y, d, 130), v = K.dir(x, y, d, 166), w = K.dir(x, y, d, 190); return K.ln(x, y, u[0], u[1], RED, 3.5) + K.ln(v[0], v[1], w[0], w[1], RED, 3.5); }       // 中間斷開，刻度的數字才看得到
+  return K.svg(400, 222, "量角器，角的一邊對準內圈的 " + a + " 度，另一邊對準內圈的 " + b + " 度", s + side(a) + side(b) + K.ci(x, y, 5, INK) + (a ? "" : K.arc(x, y, 34, a, b)));
 };
 /* 一個角：一邊水平，另一邊 a 度，弧線上寫 t */
 K.ang = function(a, t, alt){ var x = a > 100 ? 130 : 40, w = a > 180 ? 260 : 270, y = a > 180 ? 110 : 150, p = K.dir(x, y, a, 120); return K.svg(w, a > 180 ? 230 : 170, alt || "一個角", K.ln(x, y, x + 120, y, INK, 3.5) + K.ln(x, y, p[0], p[1], INK, 3.5) + K.arc(x, y, 30, 0, a, t)); };
