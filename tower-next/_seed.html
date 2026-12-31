@@ -1,5 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>test seed (temporary)</title><script src="floors.js"></script><script>
-var p=new URLSearchParams(location.search),u=+p.get("u"),k=+p.get("k"),w=+p.get("w")||0,S={r:{},a:{},t:{},fix:{},pass:{},stop:null},c=0,i=0;
-TOWER.sections.forEach(function(s){s.floors.forEach(function(f){f.q.forEach(function(q,j){if(i<u||(i===u&&j<k)){c++;S.r[s.id+"-"+q]=w&&c>70&&c%w===0?(c/w%2?0:2):1;}});if(i<u&&f.stop)S.pass[i+1]=1;i++;});});
-localStorage.setItem("ks.tower.m",JSON.stringify(S));location.replace("./?k=m");
-</script>
