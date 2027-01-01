@@ -31,7 +31,7 @@ window.CLIPS = [
       w:[["ivory","象牙"],["whistle","哨子"],["knucklebones","用羊骨頭或豬骨頭玩的遊戲"]],
       q:"What was Julia's doll called, and what was it made of?", a:"The doll was called Pompeia, and it was made of ivory." },
     { id:"2rvLEJrQm7g", emo:"🩺", t:"A day in the life of an ancient Egyptian doctor", ch:"TED-Ed", len:"4 分半", zh:true,
-      d:"跟著古埃及女醫師 Peseshet 看一天的病人：骨折、蠍子咬，還要唸咒語。",
+      d:"跟著古埃及女醫師 Peseshet 看一天的病人：骨折、蠍子螫，還要唸咒語。",
       w:[["scribe","抄寫員"],["scorpion","蠍子"],["spell","咒語"]],
       q:"What did Peseshet have to train as before she became a doctor?", a:"She had to train as a scribe first.",
       note:"有一位病人長了腫瘤，當時沒有辦法治；也提到用尿驗孕。" },
