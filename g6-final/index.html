@@ -105,6 +105,9 @@ th{background:#f1f3f5;font-weight:500}
   .wrap{max-width:none;padding:0}.sheet{border:0;padding:0;margin:0}
   h1{font-size:17pt;text-align:center}h2{font-size:13pt;margin-top:16px;padding-top:8px;border-top-width:1px;break-after:avoid}
   .pname{display:block;text-align:right;margin:4px 0 8px}
+  .note,h2{break-after:avoid}.psg{break-inside:avoid;break-after:avoid}
+  .opts.mid{grid-template-columns:1fr 1fr}.opts.tf{grid-template-columns:5em 5em}
+  body.key .fb b.v{display:none}
   .item{padding:5px 0;border:0}.q{margin-bottom:3px}
   .opts label{padding:0 4px;border:0!important;background:none!important}.opts input{display:none}
   .psg,.bank,table{background:#fff}
@@ -214,10 +217,10 @@ var only = null;                                          // 只看錯題時：�
 function body(x, s, pid, ck){
   var it = x.it, v = s.a[x.id], h = "", dis = ck ? " disabled" : "";
   if (it.fig) h += '<div class="fig">' + it.fig + "</div>";
-  if (it.t === "tf") h += '<div class="opts short">' + [[1,"正確"],[0,"錯誤"]].map(function(o){ return opt(x.id, o[0], "", o[1], v === o[0], ck, o[0] === (it.a ? 1 : 0), dis); }).join("") + "</div>";
+  if (it.t === "tf") h += '<div class="opts short tf">' + [[1,"正確"],[0,"錯誤"]].map(function(o){ return opt(x.id, o[0], "", o[1], v === o[0], ck, o[0] === (it.a ? 1 : 0), dis); }).join("") + "</div>";
   if (it.t === "mc"){
     var o = it.keep ? it.o.map(function(_, i){ return i; }) : perm(it.o.length, pid + x.id + it.q), short = it.o.every(function(t){ return t.replace(/<[^>]+>/g, "").length <= 7; });
-    h += '<div class="opts' + (short ? " short" : "") + '">' + o.map(function(j, k){ return opt(x.id, j, K[k], it.o[j], v === j, ck, j === (it.a || 0), dis); }).join("") + "</div>";
+    h += '<div class="opts' + (short ? " short" : it.o.every(function(t){ return t.length <= 17; }) ? " mid" : "") + '">' + o.map(function(j, k){ return opt(x.id, j, K[k], it.o[j], v === j, ck, j === (it.a || 0), dis); }).join("") + "</div>";
   }
   if (it.t === "in") h += '<div class="in">' + it.b.map(function(b, i){
     var val = v ? v[i] || "" : "", c = ck ? (okBlank(b, val) ? " r" : " w") : "";
