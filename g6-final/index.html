@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&display=swap">
 <style>
 /* 六上期末複習卷。題庫一科一個檔（chinese.js、science.js、math.js、social.js），格式寫在 README。
-   選擇題的第一個選項是正確答案，顯示時用固定的順序打散，所以螢幕和列印的題序一樣。
+   選擇題的 a 是正確答案的位置，多半寫在第一個（0）；沒有 keep 的題目顯示時用固定的順序打散，所以螢幕和列印的題序一樣。
    進度只存在這台裝置：localStorage ks.g6final.<who>。 */
 :root{--ink:#1f2933;--soft:#5b6773;--line:#cfd6dd;--hair:#e4e8ec;--bg:#f4f5f7;--paper:#fff;--acc:#244b6e;--ok:#236b45;--okbg:#edf6f0;--no:#a33327;--nobg:#fbf0ee;
   --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
@@ -183,7 +183,7 @@ function filled(x, s){
 function got(x, s){                                       // 得到幾分；自評題還沒自評時是 null
   var v = s.a[x.id], it = x.it;
   if (it.t === "tf") return v === (it.a ? 1 : 0) ? x.pts : 0;
-  if (it.t === "mc") return v === 0 ? x.pts : 0;
+  if (it.t === "mc") return v === (it.a || 0) ? x.pts : 0;
   if (it.t === "in") return v && it.b.every(function(b, i){ return okBlank(b, v[i]); }) ? x.pts : 0;
   if (it.t === "pick"){ var e = x.pts / it.rows.length; return it.rows.reduce(function(t, r, i){ return t + (v && v[i] === r.a ? e : 0); }, 0); }
   return s.m[x.id] == null ? null : s.m[x.id] ? x.pts : 0;
@@ -216,8 +216,8 @@ function body(x, s, pid, ck){
   if (it.fig) h += '<div class="fig">' + it.fig + "</div>";
   if (it.t === "tf") h += '<div class="opts short">' + [[1,"○　正確"],[0,"✕　錯誤"]].map(function(o){ return opt(x.id, o[0], "", o[1], v === o[0], ck, o[0] === (it.a ? 1 : 0), dis); }).join("") + "</div>";
   if (it.t === "mc"){
-    var o = perm(it.o.length, pid + x.id + it.q), short = it.o.every(function(t){ return t.replace(/<[^>]+>/g, "").length <= 7; });
-    h += '<div class="opts' + (short ? " short" : "") + '">' + o.map(function(j, k){ return opt(x.id, j, K[k], it.o[j], v === j, ck, j === 0, dis); }).join("") + "</div>";
+    var o = it.keep ? it.o.map(function(_, i){ return i; }) : perm(it.o.length, pid + x.id + it.q), short = it.o.every(function(t){ return t.replace(/<[^>]+>/g, "").length <= 7; });
+    h += '<div class="opts' + (short ? " short" : "") + '">' + o.map(function(j, k){ return opt(x.id, j, K[k], it.o[j], v === j, ck, j === (it.a || 0), dis); }).join("") + "</div>";
   }
   if (it.t === "in") h += '<div class="in">' + it.b.map(function(b, i){
     var val = v ? v[i] || "" : "", c = ck ? (okBlank(b, val) ? " r" : " w") : "";
@@ -237,7 +237,7 @@ function opt(id, val, k, txt, on, ck, right, dis){
 }
 function ansText(it){
   if (it.t === "tf") return it.a ? "○" : "✕";
-  if (it.t === "mc") return it.o[0];
+  if (it.t === "mc") return it.o[it.a || 0];
   if (it.t === "in") return it.b.map(function(b){ return (b.p || "") + [].concat(b.a)[0] + (b.u ? " " + b.u : ""); }).join("　");
   return "";
 }
@@ -327,7 +327,7 @@ function paper(pid){
   function printIt(d){
     // 印整份：先換成暫時的狀態（空白或全部翻開答案），印完還原，不動到存檔
     var keep = ST[pid], o = only, tmp = { alt:keep.alt || (P.alts && P.alts[0][0]), a:{}, c:{}, m:{} }; only = null;
-    if (d === "pk") all(flat(P, tmp.alt)).forEach(function(x){ tmp.c[x.id] = 1; if (x.it.t === "self") tmp.m[x.id] = 1; if (x.it.t === "mc") tmp.a[x.id] = 0; if (x.it.t === "tf") tmp.a[x.id] = x.it.a ? 1 : 0; if (x.it.t === "in") tmp.a[x.id] = x.it.b.map(function(q){ return String([].concat(q.a)[0]); }); if (x.it.t === "pick") tmp.a[x.id] = x.it.rows.map(function(r){ return r.a; }); tmp.first = 0; });
+    if (d === "pk") all(flat(P, tmp.alt)).forEach(function(x){ tmp.c[x.id] = 1; if (x.it.t === "self") tmp.m[x.id] = 1; if (x.it.t === "mc") tmp.a[x.id] = x.it.a || 0; if (x.it.t === "tf") tmp.a[x.id] = x.it.a ? 1 : 0; if (x.it.t === "in") tmp.a[x.id] = x.it.b.map(function(q){ return String([].concat(q.a)[0]); }); if (x.it.t === "pick") tmp.a[x.id] = x.it.rows.map(function(r){ return r.a; }); tmp.first = 0; });
     var sv = save; save = function(){}; ST[pid] = tmp; paper(pid); document.body.className = d === "pb" ? "blank" : "key";
     setTimeout(function(){ window.print(); ST[pid] = keep; only = o; save = sv; document.body.className = ""; paper(pid); }, 60);
   }
