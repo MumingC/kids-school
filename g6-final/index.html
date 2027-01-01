@@ -67,6 +67,7 @@ textarea{width:100%;min-height:92px;display:block}
 input.r,select.r{border-color:var(--ok);background:var(--okbg)}
 input.w,select.w{border-color:var(--no);background:var(--nobg)}
 input:disabled,select:disabled,textarea:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;font-size:.92em;margin:0 3px}.fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 4px}
 .bank{border:1px solid var(--line);padding:8px 14px;margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:2px 22px}
 .pr{padding:7px 0;align-items:baseline}
 .pr select{margin:0 4px;max-width:100%}
@@ -127,8 +128,8 @@ th{background:#f1f3f5;font-weight:500}
 <script>window.G6={};</script>
 <script src="chinese.js?v=2"></script>
 <script src="science.js?v=2"></script>
-<script src="math.js?v=1"></script>
-<script src="social.js?v=1"></script>
+<script src="math.js?v=3"></script>
+<script src="social.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -187,6 +188,7 @@ function got(x, s){                                       // 得到幾分；自�
   var v = s.a[x.id], it = x.it;
   if (it.t === "tf") return v === (it.a ? 1 : 0) ? x.pts : 0;
   if (it.t === "mc") return v === (it.a || 0) ? x.pts : 0;
+  if (it.t === "in" && it.split) return it.b.reduce(function(t, b, i){ return t + (v && okBlank(b, v[i]) ? x.pts / it.b.length : 0); }, 0);
   if (it.t === "in") return v && it.b.every(function(b, i){ return okBlank(b, v[i]); }) ? x.pts : 0;
   if (it.t === "pick"){ var e = x.pts / it.rows.length; return it.rows.reduce(function(t, r, i){ return t + (v && v[i] === r.a ? e : 0); }, 0); }
   return s.m[x.id] == null ? null : s.m[x.id] ? x.pts : 0;
@@ -241,14 +243,14 @@ function opt(id, val, k, txt, on, ck, right, dis){
 function ansText(it){
   if (it.t === "tf") return it.a ? "正確" : "錯誤";
   if (it.t === "mc") return it.o[it.a || 0];
-  if (it.t === "in") return it.b.map(function(b){ return (b.p || "") + [].concat(b.a)[0] + (b.u ? " " + b.u : ""); }).join("　");
+  if (it.t === "in") return it.b.map(function(b){ return (b.p ? b.p.trim() + " " : "") + [].concat(b.a)[0] + (b.u ? " " + b.u : ""); }).join("　");
   return "";
 }
 function feedback(x, s){
   var it = x.it, g = got(x, s), sol = [].concat(it.s || []).map(function(l){ return "<p>" + l + "</p>"; }).join("");
   if (it.t === "pick") return "";
   if (it.t === "self") return '<div class="fb' + (g === null ? "" : g ? " ok" : " no") + '"><p><b>參考答案：</b>' + it.model + "</p>" + sol + '<p class="noprint">對照後自己評分：<button class="link" data-m="1">' + (s.m[x.id] === 1 ? "✓ " : "") + '寫得對</button>　<button class="link" data-m="0">' + (s.m[x.id] === 0 ? "✓ " : "") + "還要再練</button></p></div>";
-  return '<div class="fb ' + (g ? "ok" : "no") + '"><p><b class="v">' + (g ? "答對了" : "答案：" + ansText(it)) + "</b></p>" + sol + "</div>";
+  var full = g === x.pts; return '<div class="fb ' + (full ? "ok" : "no") + '"><p><b class="v">' + (full ? "答對了" : (g ? "對了一部分。" : "") + "答案：" + ansText(it)) + "</b></p>" + sol + "</div>";
 }
 function paper(pid){
   var P = G6[pid]; if (!P) return home();
