@@ -68,7 +68,7 @@ input.r,select.r{border-color:var(--ok);background:var(--okbg)}
 input.w,select.w{border-color:var(--no);background:var(--nobg)}
 input:disabled,select:disabled,textarea:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
 .bank{border:1px solid var(--line);padding:8px 14px;margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:2px 22px}
-.pr{padding:7px 0}
+.pr{padding:7px 0;align-items:baseline}
 .pr select{margin:0 4px;max-width:100%}
 .fb{margin-top:9px;padding:9px 13px;border-left:3px solid var(--line);background:#f8f9fa;font-size:16px}
 .fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--no)}
@@ -122,8 +122,8 @@ th{background:#f1f3f5;font-weight:500}
 <div class="wrap" id="app"></div>
 <div class="dock" id="dock" hidden></div>
 <script>window.G6={};</script>
-<script src="chinese.js?v=1"></script>
-<script src="science.js?v=1"></script>
+<script src="chinese.js?v=2"></script>
+<script src="science.js?v=2"></script>
 <script src="math.js?v=1"></script>
 <script src="social.js?v=1"></script>
 <script>
@@ -214,7 +214,7 @@ var only = null;                                          // 只看錯題時：�
 function body(x, s, pid, ck){
   var it = x.it, v = s.a[x.id], h = "", dis = ck ? " disabled" : "";
   if (it.fig) h += '<div class="fig">' + it.fig + "</div>";
-  if (it.t === "tf") h += '<div class="opts short">' + [[1,"○　正確"],[0,"✕　錯誤"]].map(function(o){ return opt(x.id, o[0], "", o[1], v === o[0], ck, o[0] === (it.a ? 1 : 0), dis); }).join("") + "</div>";
+  if (it.t === "tf") h += '<div class="opts short">' + [[1,"正確"],[0,"錯誤"]].map(function(o){ return opt(x.id, o[0], "", o[1], v === o[0], ck, o[0] === (it.a ? 1 : 0), dis); }).join("") + "</div>";
   if (it.t === "mc"){
     var o = it.keep ? it.o.map(function(_, i){ return i; }) : perm(it.o.length, pid + x.id + it.q), short = it.o.every(function(t){ return t.replace(/<[^>]+>/g, "").length <= 7; });
     h += '<div class="opts' + (short ? " short" : "") + '">' + o.map(function(j, k){ return opt(x.id, j, K[k], it.o[j], v === j, ck, j === (it.a || 0), dis); }).join("") + "</div>";
@@ -236,7 +236,7 @@ function opt(id, val, k, txt, on, ck, right, dis){
   return '<label class="' + (on && !ck ? "on" : "") + (ck && right ? " r" : ck && on ? " w" : "") + '"><input type="radio" name="' + id + '" value="' + val + '"' + (on ? " checked" : "") + dis + ">" + (k ? '<span class="k">' + k + "</span>" : "") + "<span>" + txt + "</span></label>";
 }
 function ansText(it){
-  if (it.t === "tf") return it.a ? "○" : "✕";
+  if (it.t === "tf") return it.a ? "正確" : "錯誤";
   if (it.t === "mc") return it.o[it.a || 0];
   if (it.t === "in") return it.b.map(function(b){ return (b.p || "") + [].concat(b.a)[0] + (b.u ? " " + b.u : ""); }).join("　");
   return "";
