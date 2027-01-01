@@ -22,7 +22,7 @@ body{background:var(--bg);color:var(--ink);font:400 17px/1.75 var(--sans);-webki
 [hidden]{display:none!important}
 .wrap{max-width:820px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 96px max(16px,env(safe-area-inset-left))}
 .bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:15px;margin-bottom:14px}
-.bar a,.link{color:var(--acc);background:none;border:0;padding:6px 0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bar a,.note a,.link{color:var(--acc);background:none;border:0;padding:6px 0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bar .sp{flex:1}
 .sheet{background:var(--paper);border:1px solid var(--line);padding:30px 34px 36px}
 h1{font:600 27px/1.4 var(--serif);margin:0 0 6px}
@@ -33,7 +33,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .btn{font:500 16px/1.4 var(--sans);padding:10px 20px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:4px;cursor:pointer}
 .btn.sec{background:#fff;color:var(--acc)}
 .list{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
-.list button{display:grid;grid-template-columns:5.2em 1fr auto;gap:4px 18px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 4px;cursor:pointer;align-items:baseline}
+.list button{display:grid;grid-template-columns:6.6em 1fr auto;gap:4px 18px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 4px;cursor:pointer;align-items:baseline}
 .list button:hover{background:#f7f9fa}
 .list b{font:600 21px/1.4 var(--serif)}
 .list span{font-size:15px;color:var(--soft)}
@@ -117,6 +117,7 @@ th{background:#f1f3f5;font-weight:500}
   textarea{border:0;border-bottom:1px solid #000;border-radius:0;min-height:58px}
   .fb{background:none;font-size:10.5pt;padding:2px 8px}
   body.blank .fb{display:none}
+  body.blank .work .item{padding-bottom:30mm}
   body.blank input,body.blank select,body.blank textarea{color:transparent!important;-webkit-text-fill-color:transparent!important}
   body.key .opts label.r{font-weight:700;text-decoration:underline}
 }
@@ -128,7 +129,7 @@ th{background:#f1f3f5;font-weight:500}
 <script>window.G6={};</script>
 <script src="chinese.js?v=2"></script>
 <script src="science.js?v=2"></script>
-<script src="math.js?v=3"></script>
+<script src="math.js?v=4"></script>
 <script src="social.js?v=3"></script>
 <script>
 (function(){
@@ -137,7 +138,7 @@ var who = (/[?&]k=([a-z])/.exec(location.search) || [])[1] || "b";
 var KEY = "ks.g6final." + who, ST = {};
 try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { ST = {}; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
-var ORDER = [["chi","國語"],["sci","自然"],["math","數學"],["soc","社會"]];
+var ORDER = [["chi","國語"],["sci","自然"],["math","數學"],["mathw","數學應用題"],["soc","社會"]];
 var app = document.getElementById("app"), dock = document.getElementById("dock");
 var K = "①②③④⑤⑥".split("");
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
@@ -152,7 +153,7 @@ function flat(P, alt){
     pt.items.forEach(function(it, ii){
       if (it.t === "grp") it.items.forEach(function(su, si){ L.push({ id:pi + "-" + ii + "-" + si, it:su, n:++n, pts:su.pts || pt.pts, g:si === 0 ? it : null }); });
       else if (it.t === "pick") L.push({ id:pi + "-" + ii, it:it, n:n + 1, n2:(n += it.rows.length), pts:(it.pts || pt.pts) * it.rows.length });
-      else L.push({ id:pi + "-" + ii, it:it, n:++n, pts:it.pts || pt.pts });
+      else L.push({ id:pi + "-" + ii + (it.v || ""), it:it, n:++n, pts:it.pts || pt.pts });
     });
     out.push({ pt:pt, pi:pi, L:L });
   });
@@ -205,7 +206,7 @@ function summary(F, s){
 function home(){
   document.title = "六上期末複習卷"; dock.hidden = true; document.body.className = "";
   app.innerHTML = '<div class="bar"><a href="../?k=' + who + '">回首頁</a></div><main class="sheet"><h1>六年級上學期　期末複習卷</h1>' +
-    '<p class="note">四科各一份，滿分 100 分。可以分次寫，答案會留在這台裝置。每一大題寫完就能對答案、看解析，也可以印成 A4 紙本。</p><ul class="list">' +
+    '<p class="note">四科各一份，滿分 100 分，數學另外有一份應用題加練。可以分次寫，答案會留在這台裝置。每一大題寫完就能對答案、看解析，也可以印成 A4 紙本。</p><ul class="list">' +
     ORDER.map(function(o){
       var P = G6[o[0]];
       if (!P) return '<li><button disabled><b>' + o[1] + '</b><span class="ds">準備中</span><span class="st"></span></button></li>';
@@ -256,7 +257,7 @@ function paper(pid){
   var P = G6[pid]; if (!P) return home();
   var s = st(pid), F = flat(P, s.alt);
   document.title = P.name + "　六上期末複習卷";
-  var h = '<div class="bar"><a href="#">回科目列表</a><span class="sp"></span><button class="link" data-do="pb">列印空白卷</button><button class="link" data-do="pk">列印解答</button></div><main class="sheet"><h1>六上期末複習卷　' + P.name + '</h1><p class="note">範圍：' + P.range + '</p><p class="pname">姓名：＿＿＿＿＿＿＿　得分：＿＿＿＿</p>';
+  var h = '<div class="bar"><a href="#">回科目列表</a><span class="sp"></span><button class="link" data-do="pb">列印空白卷</button><button class="link" data-do="pk">列印解答</button></div><main class="sheet' + (P.work ? " work" : "") + '"><h1>六上期末複習卷　' + P.name + '</h1><p class="note">範圍：' + P.range + '</p><p class="pname">姓名：＿＿＿＿＿＿＿　得分：＿＿＿＿</p>';
   if (only) h += '<p class="note">現在只列出剛才沒拿滿分的 ' + only.length + ' 題，寫完再對一次答案。<button class="link" data-do="full">顯示整份考卷</button></p>';
   var altDone = false;
   P.parts.forEach(function(pt, pi){
@@ -283,7 +284,7 @@ function paper(pid){
       if (!vis(x)) return;
       open = open || !s.c[x.id];
       var ck = !!s.c[x.id];
-      o += '<div class="item' + (ck ? " done" : "") + '" data-x="' + x.id + '">' + (x.it.t === "pick" ? (x.it.q ? '<p class="q">' + x.it.q + "</p>" : "") + body(x, s, pid, ck) : '<div class="row"><span class="no">' + x.n + '.</span><div class="bd"><p class="q">' + x.it.q + "</p>" + body(x, s, pid, ck) + (ck ? feedback(x, s) : "") + "</div></div>") + "</div>";
+      o += '<div class="item' + (ck ? " done" : "") + '" data-x="' + x.id + '">' + (x.it.t === "pick" ? (x.it.q ? '<p class="q">' + x.it.q + "</p>" : "") + body(x, s, pid, ck) : '<div class="row"><span class="no">' + x.n + '.</span><div class="bd"><p class="q">' + x.it.q.replace(/[\d.]+：[\d.]+/g, '<span style="white-space:nowrap">$&</span>') + "</p>" + body(x, s, pid, ck) + (ck ? feedback(x, s) : "") + "</div></div>") + "</div>";
     });
     if (open) o += '<div class="foot"><button class="btn sec" data-ck="' + f.pi + '">對這一大題的答案</button><span class="warn" role="status"></span></div>';
     return o;
@@ -295,6 +296,7 @@ function paper(pid){
       '<div class="tw"><table><tr><th>大題</th><th>得分</th></tr>' + F.map(function(f){ return "<tr><td style='text-align:left'>" + f.pt.h + "</td><td>" + fmt(f.L.reduce(function(t, x){ return t + (got(x, s) || 0); }, 0)) + "／" + fmt(f.L.reduce(function(t, x){ return t + x.pts; }, 0)) + "</td></tr>"; }).join("") + '</table></div><div class="foot">' + (W.length ? '<button class="btn" data-do="redo">重做錯題（' + W.length + "）</button>" : "") + '<button class="btn sec" data-do="reset">整份重寫</button><span class="warn" role="status"></span></div></section>';
   } else if (!only) h += '<div class="foot" style="margin-top:28px"><button class="btn" data-do="submit">整份交卷</button><span class="warn" role="status"></span></div>';
   else if (only && !W.length || only && only.every(function(id){ return s.c[id]; })) h += '<div class="foot"><button class="btn" data-do="full">回整份考卷</button></div>';
+  if (P.more && !only) h += '<p class="note noprint" style="margin:22px 0 0"><a href="#' + P.more[0] + '">' + P.more[1] + "</a></p>";
   app.innerHTML = h + "</main>";
   dock.hidden = false; drawDock();
   function drawDock(){ var q = summary(F, s); dock.innerHTML = "<div><span>" + P.name + "　已寫 " + q.fill + "／" + q.n + '</span><span class="sp"></span><span>' + (q.chk ? "已對 " + q.chk + " 題　" + fmt(q.score) + " 分" : P.date) + "</span></div>"; }
