@@ -241,7 +241,7 @@ function body(x, s, pid, ck){
   if (it.fig) h += '<div class="fig">' + it.fig + "</div>";
   if (it.t === "tf") h += '<div class="opts short tf">' + [[1,"正確"],[0,"錯誤"]].map(function(o){ return opt(x.id, o[0], "", o[1], v === o[0], ck, o[0] === (it.a ? 1 : 0), dis); }).join("") + "</div>";
   if (it.t === "mc"){
-    var o = it.keep ? it.o.map(function(_, i){ return i; }) : perm(it.o.length, pid + x.id + it.q), short = it.o.every(function(t){ return t.replace(/<[^>]+>/g, "").length <= 5; });
+    var o = it.keep ? it.o.map(function(_, i){ return i; }) : perm(it.o.length, pid + x.id + it.q), short = it.o.every(function(t){ return t.replace(/<[^>]+>/g, "").replace(/[^\x00-\x7f]/g, "##").length <= 8; });
     h += '<div class="opts' + (short ? " short" : it.o.every(function(t){ return t.length <= 17; }) ? " mid" : "") + '">' + o.map(function(j, k){ return opt(x.id, j, K[k], it.o[j], v === j, ck, j === (it.a || 0), dis); }).join("") + "</div>";
   }
   if (it.t === "in") h += '<div class="in">' + it.b.map(function(b, i){
